@@ -1,0 +1,264 @@
+# Roadmap
+
+This is what we are aiming for and the order we will do it in. It is
+written for anyone who wants to use the extension or help with it. The
+reasoning behind the choices is in [RESEARCH.md](RESEARCH.md).
+
+Where a choice has not been made yet, the roadmap gives a suggested
+answer and marks it **Proposed**.
+
+## Why this exists
+
+The extension checks your writing with [alex](https://alexjs.com/) and
+marks phrasing that may be insensitive or inconsiderate. The original
+stopped being updated in 2021, and its language server crashes when a file
+is closed while it is waiting to be checked. See the [README](../README.md#credit)
+for where it came from.
+
+I write a lot about accessibility, and so about disabled people. Alex
+flags "disabled" as possibly insensitive, which is a hard thing to live
+with in a book about disability. Writing about disability, language or harm
+often has to use, or quote, the very words alex flags. That is where
+most of the wishlist comes from: config files so a project can say what it
+allows, a way to suppress a single instance, and diagnostics that name the
+rule so you know what to change.
+
+## What this is, and is not
+
+It is a VS Code extension that runs alex over your writing and stays close
+to what alex does. It aims to make alex's results fit real writing,
+including writing about the subjects alex flags.
+
+It is not a new linter, a new rule set, or a general writing checker. We
+do not change what alex considers insensitive. We make it easier to say
+"not here" or "not in this project".
+
+## Aims
+
+1. **Get the crash fix to people.** A fix exists and nobody can install it.
+2. **Take on what people asked for.** Absorb the relevant issues from both
+   original repositories, starting with config file support.
+3. **Bring the dependencies up to date**, as far as is sensible, so the
+   project is easy to keep going.
+4. **Stay small.** We would rather do fewer things properly than carry old
+   mechanisms nobody wants to maintain. See [What we are not doing](#what-we-are-not-doing).
+
+## How we will work
+
+- **One stage at a time.** A stage is finished when its "done when" list
+  is true. The next one does not start before then.
+- **Small pull requests, squash-merged.** One change is one commit on
+  `main`.
+- **One release per piece of user-visible work.** Stage 1 is a release.
+  Each part of stage 2 is its own release, so a bug in one does not hold up
+  the others. Stage 3 is released when it is done.
+- **Every bug fix gets a test** that fails without the fix.
+
+### Releases
+
+- Versions follow [semantic versioning](https://semver.org/). While the
+  version is below 1.0, a new feature is a minor version and a fix is a
+  patch.
+- Changes are listed in `CHANGELOG.md`, with a heading for each release.
+- Each release is a git tag, such as `v0.6.7`.
+- To start with, the owner publishes by hand using `vsce` and `ovsx`.
+  Automating it comes in stage 4.
+
+### Testing
+
+- Logic in the language server has unit tests, run with Node's built-in
+  test runner on the compiled code. There is no framework to maintain.
+- Fixtures come from real writing wherever possible.
+- Before a release, the packaged extension is installed in VS Code and
+  tried by hand. The existing end-to-end script (`npm test`) has not been
+  run on this project yet, and getting it working is part of stage 4.
+
+### What we support
+
+The rule is a **lower bound that moves up, with no list of versions and
+no upper bound**. We never write `20 || 22 || 24`, because then every
+new release of Node or VS Code waits for us to add it. Instead we test
+for new versions automatically and find out when something breaks.
+
+- **Node (for people building the project):** the oldest release that
+  still gets security fixes, written as `>=22` today. Node 20 reached
+  end of life in April 2026 and 18 in April 2025, so both are dropped
+  now. When the oldest supported release reaches end of life, the bound
+  moves up in an ordinary pull request. Extension users are not affected,
+  because VS Code ships its own Node.
+- **VS Code:** the engine is currently `^1.47.0`, from 2020. In stage 3
+  it moves to the oldest release from the previous twelve months, and
+  after that we keep to that rule. Newer VS Code releases need nothing
+  from us, as the engine is a lower bound.
+- **New versions arrive without us:** continuous integration builds and
+  tests on the oldest supported Node, the current long-term release and
+  the newest release, and a weekly scheduled run uses the newest one so a
+  breakage is spotted before a user reports it. Nobody has to edit a
+  version list for a new Node to be supported.
+- **Dependencies:** security fixes are always taken. Updates come as
+  automatic pull requests (Dependabot or Renovate) so they do not wait for
+  a person to remember. A major version upgrade is its own pull request
+  and can be rejected if it is not worth the cost.
+
+## Stage 0: decisions only the owner can make
+
+Nothing can be released until these are settled. Each has a suggested
+answer.
+
+| Decision | Why it blocks | Proposed |
+|---|---|---|
+| Where the project lives on GitHub | Everything outward-facing needs a home, and upstream pull requests need a fork. | **Rename the existing fork** `philsherry/vscode-alex` to `vscode-alex-continued`. It keeps GitHub's "forked from" link, so pull requests to the original still work, and GitHub redirects the old URL. A new repository loses both. |
+| Publisher ID, on the Visual Studio Marketplace and Open VSX | It must be identical on both and in `package.json`. Until then nothing may go out under the original's identity. | **`philsherry`**, so it can be reused for other extensions. We have not checked that it is free on either registry. |
+| Package and display name | Users need to tell it apart from the original. | Package `alex-linter-continued`, display name "Alex Linter (Continued)". The ID `philsherry.alex-linter-continued` cannot be confused with `tlahmann.alex-linter`. |
+| Starting version | The last upstream release is 0.6.6. | **0.6.7**: a fix-only release, continuing from the last one. |
+
+Because the extension ID changes, the README will tell people to uninstall
+the original first.
+
+**Done when:** all four are decided and written down.
+
+## Stage 1: release the crash fix
+
+The smallest useful release. It contains the crash fix and what is needed
+to ship it, and nothing else. The new config file names are not part of
+it.
+
+- [x] Guard against a missing document in `executeLinter` and
+      `applyTextDocumentEditOnWorkspace` (already on `main`).
+- [ ] Make the build work from a fresh checkout. It uses `webpack`,
+      `ts-loader`, `merge-options` and `rimraf`, which no `package.json`
+      declares. In stage 1 we only declare them. Replacing them comes in
+      stage 3.
+- [ ] Add a regression test for the crash, and check it fails without the
+      fix.
+- [ ] Drop the old Node versions straight away: set `engines.node` to the
+      supported lower bound, add a `.node-version`, and make the server
+      and client engines agree. (The server says `"node": "*"` and the
+      two `vscode` engines differ, `^1.47.0` and `^1.52.0`.)
+- [ ] Add continuous integration that builds and tests on the Node
+      versions above, so later releases do not depend on one person's
+      machine.
+- [ ] Update `package.json`, README and changelog to the new name,
+      publisher and repository (after stage 0).
+- [ ] Package the extension, install it, and open then close a file while
+      a check is queued, to confirm the crash is gone.
+- [ ] Publish to the Marketplace and to Open VSX, and tag the release.
+
+Covers: the crash; [tlahmann/vscode-alex#11](https://github.com/tlahmann/vscode-alex/issues/11)
+(publish to Open VSX); [shinnn/vscode-alex#5](https://github.com/shinnn/vscode-alex/issues/5)
+(where is the extension?).
+
+**Done when:** the extension installs from both registries, and the crash
+cannot be reproduced.
+
+## Stage 2: what people asked for
+
+Each part is a release. They are kept independent of which version of alex
+is bundled, so the stage 3 upgrade does not mean redoing them.
+
+### 2a: show the rule ID
+
+- [ ] Show the rule ID in the hover instead of `alexLintError-6`, so people
+      know what to put in an `allow` list.
+
+**Done when:** a diagnostic shows its alex rule ID, with a test.
+
+### 2b: config files
+
+Much of this is already written on the `feat/alexrc-support` branch.
+
+- [ ] Read `.alexrc`, `.alexrc.yml`, `.alexrc.yaml`, `.alexrc.json`, an
+      `alex` field in `package.json`, and `.alexignore`.
+- [ ] Decide the names of the new extensioned forms. This is decided here,
+      once the fixes are out, and not before.
+- [ ] Tell people when a file that looks like config is skipped, such as a
+      JavaScript one.
+- [ ] Fix the README, which says the extension reads "the same files as
+      the command line" while it reads more.
+
+Covers: [tlahmann/vscode-alex#8](https://github.com/tlahmann/vscode-alex/issues/8)
+and [#4](https://github.com/tlahmann/vscode-alex/issues/4).
+
+**Done when:** a project's `.alexrc.yaml` and `.alexignore` take effect in
+the editor, tested against real project config.
+
+### 2c: suppression comments and languages
+
+- [ ] Check Markdown with alex's `markdown()` function, so
+      `<!--alex ignore invalid-->` works.
+- [ ] Add a setting for which languages are checked, and check that
+      Markdown activates correctly.
+- [ ] Look into the reports we could not reproduce and either fix them or
+      ask the reporters for more detail.
+
+Covers: [tlahmann/vscode-alex#3](https://github.com/tlahmann/vscode-alex/issues/3)
+(more file types);
+[#9](https://github.com/tlahmann/vscode-alex/issues/9) (`master` not
+flagged); [shinnn/vscode-alex#1](https://github.com/shinnn/vscode-alex/issues/1)
+("The bit." flagged).
+
+**Done when:** each item works and is tested, or has an explanation
+recorded in the issue it came from.
+
+## Stage 3: bring dependencies up to date
+
+Each of these is a separate pull request.
+
+- [ ] Replace the old build chain with a maintained one (the current
+      proposal is esbuild).
+- [ ] Update TypeScript and ESLint.
+- [ ] Raise the VS Code engine, and update the language server libraries.
+- [ ] Trial alex 11, or dropping the `alex` package and using its rule
+      libraries directly. Alex 11 is ESM-only and sits on older rule
+      libraries than exist, so the trial may reject it. The options are in
+      [RESEARCH.md](RESEARCH.md#should-we-continue-the-command-line-too).
+- [ ] Turn on automatic dependency update pull requests.
+- [ ] Remove anything that is no longer used.
+
+**Done when:** `npm audit` shows nothing we can fix, the build and tests
+pass on current tools, and the behaviour from stage 2 is unchanged.
+
+## Stage 4: keeping it going
+
+- [ ] Lint in continuous integration, and add the weekly run against the
+      newest Node.
+- [ ] Get the end-to-end script working.
+- [ ] Publish from CI, if the registries support it, instead of by hand.
+- [ ] A short contributing guide.
+- [ ] Send the crash fix and other relevant changes upstream to
+      `tlahmann/vscode-alex` and `get-alex/alex` as pull requests, in case
+      they are useful to the original projects.
+
+## What we are not doing
+
+These were looked at and left out on purpose.
+
+- **Config files written in JavaScript or TypeScript.** They run code from
+  the workspace and need a lot of machinery to support. Data formats are
+  supported instead.
+- **A separate fork of the `alex` command line.** Revisited only if
+  upstream will not take a config pull request and people need one.
+- **Vim and Neovim support** ([tlahmann/vscode-alex#14](https://github.com/tlahmann/vscode-alex/pull/14)),
+  **publishing the server to npm** ([#12](https://github.com/tlahmann/vscode-alex/pull/12)) and
+  **more alex APIs** ([#13](https://github.com/tlahmann/vscode-alex/pull/13)).
+  These are outside what the extension is for. They could return if
+  someone wants to maintain them.
+- **Changing what alex flags.** That belongs to alex and its rule
+  libraries.
+- **Renaming the main branch to "prime"**
+  ([tlahmann/vscode-alex#10](https://github.com/tlahmann/vscode-alex/issues/10)).
+  This project's branch is `main`.
+
+## Where each parent issue goes
+
+| Issue | Stage |
+|---|---|
+| [tlahmann #11](https://github.com/tlahmann/vscode-alex/issues/11): Open VSX | 1 |
+| [shinnn #5](https://github.com/shinnn/vscode-alex/issues/5): where is the extension? | 1 |
+| [tlahmann #8](https://github.com/tlahmann/vscode-alex/issues/8), [#4](https://github.com/tlahmann/vscode-alex/issues/4): config | 2b |
+| [tlahmann #3](https://github.com/tlahmann/vscode-alex/issues/3): more file types | 2c |
+| [tlahmann #9](https://github.com/tlahmann/vscode-alex/issues/9): `master` not flagged | 2c (investigate) |
+| [shinnn #1](https://github.com/shinnn/vscode-alex/issues/1): "The bit." flagged | 2c (investigate) |
+| [tlahmann #2](https://github.com/tlahmann/vscode-alex/issues/2): linter did not run | Already fixed upstream |
+| [shinnn #4](https://github.com/shinnn/vscode-alex/issues/4): quick fixes | Already done upstream in 0.6.1 |
+| [tlahmann #10](https://github.com/tlahmann/vscode-alex/issues/10): rename to "prime" | Not doing |

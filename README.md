@@ -9,6 +9,19 @@ A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal
 
 ![screencast](media/screencast.gif)
 
+## Credit
+
+This is a continuation of [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex), which hasn't had a change since September 2021.
+It began as [shinnn/vscode-alex](https://github.com/shinnn/vscode-alex) by Shinnosuke Watanabe (2015), and Tobias Lahmann took it on from 2020.
+Nearly all of the code is theirs.
+Their full history is kept here, and both are named in the [licence](LICENSE).
+
+I'm carrying it on to fix bugs and add things people have asked for, starting with the language server crash when a file is closed while it's waiting to be checked, and support for `.alexrc` and `.alexignore` files, which [miffels asked for in tlahmann/vscode-alex#8](https://github.com/tlahmann/vscode-alex/issues/8).
+
+I've gone through the issues on both original repositories, and what I found, with links to each one, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+What I'm aiming for, and the order I'll do it in, is in the [roadmap](docs/ROADMAP.md).
+
 ## Installation
 
 * Run [`Install Extension`](https://code.visualstudio.com/docs/editor/extension-gallery#_install-an-extension) command from [Command Palette](https://code.visualstudio.com/Docs/editor/codebasics#_command-palette).
