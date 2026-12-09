@@ -184,6 +184,14 @@ it.
       different files (nvm reads `.nvmrc`, nodenv reads `.node-version`,
       asdf and mise only if told to), and a bare major version breaks asdf
       unless it is configured for it.
+- [x] Check Markdown properly again. The extension was only activated by
+      plain text files, although it registered for Markdown and LaTeX as
+      well, and it never used alex's Markdown mode. It now activates for
+      all three, and checks Markdown with `markdown()`, which skips code
+      and link addresses and honours `<!--alex ignore-->` comments. See
+      [Why Markdown stopped being checked](RESEARCH.md#why-markdown-stopped-being-checked-and-what-we-did).
+      This goes into the first release because Markdown is where much of
+      the writing happens.
 - [x] Add continuous integration that type-checks, lints, tests and
       builds on the oldest supported Node, the current long-term release
       and the newest release, with a weekly run so a new Node release that
@@ -318,10 +326,9 @@ the editor, tested against real project config.
 
 ### 2c: suppression comments and languages
 
-- [ ] Check Markdown with alex's `markdown()` function, so
-      `<!--alex ignore invalid-->` works.
-- [ ] Add a setting for which languages are checked, and check that
-      Markdown activates correctly.
+- [x] Check Markdown with alex's `markdown()` function, so
+      `<!--alex ignore invalid-->` works. Done in stage 1.
+- [ ] Add a setting for which languages are checked.
 - [ ] Look into the reports we could not reproduce and either fix them or
       ask the reporters for more detail.
 

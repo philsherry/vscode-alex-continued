@@ -32,7 +32,8 @@ See the [extension installation guide](https://code.visualstudio.com/docs/editor
 
 The extension should be enabled by default, you can verify this in the VS Code [settings](https://code.visualstudio.com/docs/getstarted/settings).
 
-It automatically checks plain text, markdown, tex or other text based files.
+It automatically checks plain text, Markdown and LaTeX files.
+In Markdown files, code blocks, inline code and link addresses are skipped.
 The extension offers quick-fixes to easily replace words with suggestions from `alex`.
 
 If you encounter any issues, feel free to open a ticket on [github](https://github.com/philsherry/vscode-alex-continued/issues).
@@ -44,6 +45,23 @@ If you encounter any issues, feel free to open a ticket on [github](https://gith
 | `alex-linter.strategy`          | Run the linter on save (onSave), on type (onType) or on user initiation (user)        | onSave  |
 | `alex-linter.noBinary`          | Check if pairs like 'he or she' or 'garbageman or garbagewoman' are considered errors | false   |
 | `alex-linter.profanitySureness` | Set the level of profanity check. Possible values are 'likely', 'maybe' and 'unlikely'. If set to 'maybe' words like 'addict' and 'asshat' are considered profanity. If set to 'likely' the word 'addict is not marked with a warning. | maybe   |
+
+### Ignoring a word in Markdown
+
+Put a comment before the paragraph. It applies to that paragraph only:
+
+```markdown
+<!--alex ignore invalid-->
+Disabled people wrote this chapter, and the word is right here.
+```
+
+- `<!--alex ignore-->` ignores everything in the next paragraph.
+- `<!--alex ignore invalid-->` ignores one rule. The rule ID is not always
+  the word itself: "disabled" is reported under `invalid`.
+- `<!--alex disable invalid-->` and `<!--alex enable invalid-->` switch a
+  rule off and on across a longer stretch.
+
+These comments only work in Markdown files, not in plain text.
 
 ## Future features
 

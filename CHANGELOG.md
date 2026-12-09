@@ -16,10 +16,18 @@ listed here. Their history is in the git log, and in
   undefined (reading 'getText')` when a file is closed, renamed or deleted
   while it is waiting to be checked. This is the crash that stops the
   extension working until VS Code is restarted.
+- Markdown and LaTeX files are checked again. The extension was only
+  activated by plain text files, so someone working only in Markdown got no
+  checking at all. See the
+  [research notes](docs/RESEARCH.md#why-markdown-stopped-being-checked-and-what-we-did).
 - The command palette entry was misspelt "AlexLiner". The command and the
   settings page now use the name "Alex Linter".
 
 ### Changed
+
+- Markdown files are checked with alex's Markdown mode. Code blocks, inline
+  code and link addresses are no longer flagged, and
+  `<!--alex ignore invalid-->` comments can silence a single paragraph.
 
 - The extension is now **Alex Linter (Continued)**, published as
   `philsherry.alex-linter-continued`, with the version continuing from the
