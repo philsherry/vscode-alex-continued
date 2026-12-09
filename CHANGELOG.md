@@ -62,6 +62,10 @@ listed here. Their history is in the git log, and in
   config files, run with `npm run test:unit`.
 - Added `examples/project-config`, a sample project with an `.alexrc.yaml`
   and an `.alexignore`, checked by a test so it stays accurate.
+- `F5` on **Launch Client** now builds first and turns off the original
+  extension in the test window. Added build, test, lint and package tasks.
+  `npm test` now runs the unit tests, and the dead end-to-end launch entry
+  and `tslint` setting are gone.
 - Added continuous integration. It type-checks, lints, tests and builds on
   the oldest supported Node, the current long-term release and the newest
   release.
