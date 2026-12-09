@@ -24,6 +24,23 @@ npm run test:unit
 npm run webpack
 ```
 
+## Trying your change in VS Code
+
+1. Open the repository folder in VS Code.
+2. Open Run and Debug (`Cmd+Shift+D` on macOS, `Ctrl+Shift+D` elsewhere).
+3. Choose **Launch Client** and press `F5`. This builds the extension and
+   opens a second window, the Extension Development Host, with
+   `example.txt`, `example.md` and a sample project config open.
+4. Check your change there. The window turns off `tlahmann.alex-linter`,
+   the original extension, so findings do not appear twice.
+
+To debug the language server as well, choose **Client + Server**.
+
+The same steps are in the Command Palette as tasks: **Tasks: Run Build
+Task**, **Tasks: Run Test Task**, and **Tasks: Run Task** for `lint` and
+`package`. `package` writes a `.vsix` to `tmp/package/`. Running the tests
+replaces the built server, so `F5` builds again before it launches.
+
 ## Rules for a pull request
 
 - **Branch from `main`.** One change per pull request.
