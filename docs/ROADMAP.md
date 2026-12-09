@@ -108,7 +108,7 @@ answer.
 | Decision | Why it blocks | Proposed |
 |---|---|---|
 | Where the project lives on GitHub | Everything outward-facing needs a home, and upstream pull requests need a fork. | **Rename the existing fork** `philsherry/vscode-alex` to `vscode-alex-continued`. It keeps GitHub's "forked from" link, so pull requests to the original still work, and GitHub redirects the old URL. A new repository loses both. |
-| Publisher ID, on the Visual Studio Marketplace and Open VSX | It must be identical on both and in `package.json`. Until then nothing may go out under the original's identity. | **`philsherry`**, so it can be reused for other extensions. We have not checked that it is free on either registry. |
+| Publisher ID, on the Visual Studio Marketplace and Open VSX | It must be identical on both and in `package.json`. Until then nothing may go out under the original's identity. | **`philsherry`**, so it can be reused for other extensions. On 9 December 2026 neither registry showed a publisher or namespace with that name: the Marketplace publisher page and the Open VSX namespace both returned "not found", where known publishers returned a page. That is a public lookup, not a reservation, and the Marketplace may not list a publisher that has no extensions yet. The sign-up form is the real test. |
 | Package and display name | Users need to tell it apart from the original. | Package `alex-linter-continued`, display name "Alex Linter (Continued)". The ID `philsherry.alex-linter-continued` cannot be confused with `tlahmann.alex-linter`. |
 | Starting version | The last upstream release is 0.6.6. | **0.6.7**: a fix-only release, continuing from the last one. |
 
