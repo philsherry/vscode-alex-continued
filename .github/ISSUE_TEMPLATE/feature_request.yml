@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest something the extension could do
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [roadmap](https://github.com/philsherry/vscode-alex-continued/blob/main/docs/ROADMAP.md) first. Your
+        idea may already be planned, and a comment on the issue it links to
+        helps more than a new one.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem, not only the solution. For example, "my book uses a word that alex flags, and I need to keep it".
+    validations:
+      required: true
+  - type: input
+    id: file-type
+    attributes:
+      label: File type, if this is about one
+      description: "For example Markdown, LaTeX or HTML. Use the name shown in the status bar."
+    validations:
+      required: false
+  - type: textarea
+    id: solution
+    attributes:
+      label: What would you like to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried instead?
+      description: Workarounds, other tools or settings.
+    validations:
+      required: false

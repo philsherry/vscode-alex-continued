@@ -1,0 +1,47 @@
+name: A word is flagged, or not flagged
+description: You disagree with what alex flags in your writing
+labels: ["language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The word lists and rules come from [alex](https://github.com/get-alex/alex),
+        not from this extension. A flag is a prompt to consider a word, not
+        a verdict, and you decide what stays in your writing.
+
+        This extension can help you turn a rule off (see
+        [ACCESSIBILITY.md](https://github.com/philsherry/vscode-alex-continued/blob/main/ACCESSIBILITY.md)). Reports about
+        what the rules should say belong to the alex project, and I can help
+        you raise them there.
+  - type: input
+    id: word
+    attributes:
+      label: The word or phrase
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is the problem?
+      options:
+        - "It is flagged and should not be"
+        - "It should be flagged and is not"
+        - "It flags part of a longer word"
+        - "The suggested replacement is wrong"
+        - "I cannot turn it off the way I need to"
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: How are you using it?
+      description: The kind of writing and why the word is right there. Context is the whole point.
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: "Shown in the message, for example `invalid`. It is not always the word itself."
+    validations:
+      required: false
