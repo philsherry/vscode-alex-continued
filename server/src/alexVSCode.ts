@@ -16,7 +16,12 @@ export class AlexVSCode {
     get settings(): AlexOptions { return this._settings; }
 
     constructor (currentSettings: AlexOptions) {
-        const profanitySureness = ['unlikely', 'maybe', 'likely'].indexOf(currentSettings?.profanitySureness as unknown as string) as 0 | 1 | 2 | undefined;
+        // VS Code settings give a name; an .alexrc gives the number (0 to 2)
+        const rawSureness = currentSettings?.profanitySureness as unknown;
+        const named = ['unlikely', 'maybe', 'likely'].indexOf(rawSureness as string);
+        const profanitySureness = (typeof rawSureness === 'number'
+            ? rawSureness
+            : named >= 0 ? named : undefined) as 0 | 1 | 2 | undefined;
         this._settings = {
             ...currentSettings,
             profanitySureness

@@ -1,0 +1,129 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { fileURLToPath } from 'url';
+import * as yaml from 'js-yaml';
+import ignore from 'ignore';
+
+/**
+ * Project-level Alex configuration, found the same way the Alex CLI finds it:
+ * the nearest `.alexrc`, `.alexrc.json`, `.alexrc.yml`, `.alexrc.yaml` or
+ * `alex` key in `package.json`, and the nearest `.alexignore`, walking up
+ * from the file being linted.
+ *
+ * `.alexrc.js` is deliberately not supported: loading it would run
+ * arbitrary code from the workspace.
+ */
+
+export interface ProjectConfig {
+    /** Options read from the config file; empty if none was found. */
+    options: Record<string, unknown>;
+    /** Path of the config file that supplied the options, if any. */
+    configPath?: string;
+    /** True if a `.alexignore` file excludes this document. */
+    ignored: boolean;
+    /** Path of the `.alexignore` that applied, if any. */
+    ignorePath?: string;
+    /** A problem reading or parsing a config file, for logging. */
+    error?: string;
+}
+
+const RC_NAMES = ['.alexrc', '.alexrc.json', '.alexrc.yml', '.alexrc.yaml'];
+const IGNORE_NAME = '.alexignore';
+
+function readIfFile(file: string): string | undefined {
+    try {
+        return fs.statSync(file).isFile() ? fs.readFileSync(file, 'utf8') : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function parseConfig(file: string, source: string): Record<string, unknown> {
+    // YAML is a superset of JSON, so one parser covers every supported name.
+    const parsed = yaml.safeLoad(source, { filename: file });
+    if (parsed === undefined || parsed === null) {
+        return {};
+    }
+    if (typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('expected a mapping of options');
+    }
+    return parsed as Record<string, unknown>;
+}
+
+/** Find the nearest config file, starting at `dir` and walking up. */
+function findConfig(dir: string): { options: Record<string, unknown>; configPath?: string; error?: string } {
+    for (let current = dir; ; current = path.dirname(current)) {
+        for (const name of RC_NAMES) {
+            const file = path.join(current, name);
+            const source = readIfFile(file);
+            if (source !== undefined) {
+                try {
+                    return { options: parseConfig(file, source), configPath: file };
+                } catch (e) {
+                    return { options: {}, configPath: file, error: `${ file }: ${ (e as Error).message }` };
+                }
+            }
+        }
+
+        const pkgFile = path.join(current, 'package.json');
+        const pkgSource = readIfFile(pkgFile);
+        if (pkgSource !== undefined) {
+            try {
+                const alexField = JSON.parse(pkgSource).alex;
+                if (alexField && typeof alexField === 'object') {
+                    return { options: alexField, configPath: pkgFile };
+                }
+            } catch {
+                // An unreadable package.json is not our concern.
+            }
+        }
+
+        if (path.dirname(current) === current) {
+            return { options: {} };
+        }
+    }
+}
+
+/** Find the nearest `.alexignore`, starting at `dir` and walking up. */
+function findIgnore(dir: string): { file: string; source: string } | undefined {
+    for (let current = dir; ; current = path.dirname(current)) {
+        const file = path.join(current, IGNORE_NAME);
+        const source = readIfFile(file);
+        if (source !== undefined) {
+            return { file, source };
+        }
+        if (path.dirname(current) === current) {
+            return undefined;
+        }
+    }
+}
+
+export function loadProjectConfig(documentUri: string): ProjectConfig {
+    let filePath: string;
+    try {
+        filePath = fileURLToPath(documentUri);
+    } catch {
+        // Untitled or remote documents have no project to look in.
+        return { options: {}, ignored: false };
+    }
+
+    const dir = path.dirname(filePath);
+    const result: ProjectConfig = { options: {}, ignored: false };
+
+    const config = findConfig(dir);
+    result.options = config.options;
+    result.configPath = config.configPath;
+    result.error = config.error;
+
+    const ignoreFile = findIgnore(dir);
+    if (ignoreFile) {
+        result.ignorePath = ignoreFile.file;
+        const relative = path.relative(path.dirname(ignoreFile.file), filePath).split(path.sep).join('/');
+        // Paths outside the ignore file's folder can't be matched against it.
+        if (relative && !relative.startsWith('..')) {
+            result.ignored = ignore().add(ignoreFile.source).ignores(relative);
+        }
+    }
+
+    return result;
+}
