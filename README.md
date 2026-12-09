@@ -1,5 +1,11 @@
 # Alex Linter (Continued)
 
+> **This continues other people's work.** It picks up
+> [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex), which began as
+> [shinnn/vscode-alex](https://github.com/shinnn/vscode-alex) and hasn't changed
+> since September 2021. Uninstall the original before you install this, because the
+> two can't run together. See [Credit](#credit).
+
 A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal phrasing in your text with [alex](https://alexjs.com/):
 
 > Catch insensitive, inconsiderate writing.
