@@ -6,8 +6,16 @@
     "publisher": "tlahmann",
     "contributors": [
         {
-            "name": "shinnn",
+            "name": "Shinnosuke Watanabe",
             "url": "https://github.com/shinnn/"
+        },
+        {
+            "name": "Tobias Lahmann",
+            "url": "https://github.com/tlahmann/"
+        },
+        {
+            "name": "Phil Sherry",
+            "url": "https://github.com/philsherry/"
         }
     ],
     "icon": "media/icon.png",
