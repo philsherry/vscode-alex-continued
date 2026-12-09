@@ -49,6 +49,9 @@ do not change what alex considers insensitive. We make it easier to say
   is true. The next one does not start before then.
 - **Small pull requests, squash-merged.** One change is one commit on
   `main`.
+- **Everyone meets the same standard.** Type checks, lint, formatting and
+  tests run in continuous integration on every pull request, and must pass
+  to merge. See [stage 1b](#stage-1b-ground-rules-for-contributors).
 - **One release per piece of user-visible work.** Stage 1 is a release.
   Each part of stage 2 is its own release, so a bug in one does not hold up
   the others. Stage 3 is released when it is done.
@@ -179,9 +182,10 @@ it.
       different files (nvm reads `.nvmrc`, nodenv reads `.node-version`,
       asdf and mise only if told to), and a bare major version breaks asdf
       unless it is configured for it.
-- [ ] Add continuous integration that builds and tests on the Node
-      versions above, so later releases do not depend on one person's
-      machine.
+- [x] Add continuous integration that type-checks, lints, tests and
+      builds on the oldest supported Node, the current long-term release
+      and the newest release, with a weekly run so a new Node release that
+      breaks things is noticed. Only the oldest version is a number.
 - [ ] Update `package.json`, README and changelog to the new name,
       publisher and repository (after stage 0).
 - [ ] Package the extension, install it, and open then close a file while
@@ -194,6 +198,58 @@ Covers: the crash; [tlahmann/vscode-alex#11](https://github.com/tlahmann/vscode-
 
 **Done when:** the extension installs from both registries, and the crash
 cannot be reproduced.
+
+## Stage 1b: ground rules for contributors
+
+Done straight after stage 1 and before any feature work, because the
+formatting change touches every file and would conflict with work already
+in progress. The aim is that anyone contributing meets the same standard,
+and that the standard is checked by machines, not argued about in reviews.
+
+Everything here is **Proposed** until the owner confirms it.
+
+**What is there today:** ESLint with its recommended rules and `semi`,
+with `no-unused-vars` and `no-explicit-any` switched off. There is no
+formatter, no `.editorconfig` and no check on commit messages. The code
+mixes 4-space indents in the source with tabs in the build config. The
+new test file is not linted, as lint only covers `src`.
+
+- [ ] **A formatter** so layout is never a review comment. The suggestion
+      is Prettier, which covers TypeScript, JavaScript, JSON, Markdown and
+      YAML. **Open:** tabs or spaces, and the width. Spaces at 4 keeps the
+      diff smallest. Tabs let each reader choose their own width, which is
+      an accessibility argument as well as a preference.
+- [ ] **`.editorconfig`**, so editors agree on indent, line endings and
+      trailing whitespace before the formatter runs.
+- [ ] **A tighter ESLint set.** Keep the recommended rules, lint the
+      tests and config files too, and review each rule that is switched off
+      today: turn it on, or record why it stays off.
+- [ ] **Commit and pull request titles** as `type: lowercase description`,
+      72 characters or fewer. Pull requests are squash-merged, so the title
+      is the commit message, and CI checks the title.
+- [ ] **Markdown and YAML checks** for the docs and workflows
+      (markdownlint, yamllint), and a spelling check set to British
+      English.
+- [ ] **Check our own writing with alex.** This is a writing checker, so
+      its documentation should pass it. Anything flagged on purpose uses a
+      suppression comment or an allow entry, with a reason.
+- [ ] **One command to fix, one to check.** `npm run format` and
+      `npm run lint:fix` change files; the checks fail without changing
+      anything, so CI and contributors run the same thing.
+- [ ] **Enforce it in CI.** The checks run on every pull request and must
+      pass to merge. A pre-commit hook is a convenience for people who want
+      one, and is never the gate.
+- [ ] **A `CONTRIBUTING.md`** that states these rules in a few lines and
+      shows the two commands.
+- [ ] **Reformat everything once**, in a single commit that does nothing
+      else, and list it in `.git-blame-ignore-revs`. This matters here:
+      without it, `git blame` would credit every reformatted line to the
+      reformat and hide who wrote the original code. GitHub honours the
+      file, so the history that credits Shinnosuke Watanabe and Tobias
+      Lahmann stays visible.
+
+**Done when:** a fresh clone passes the checks, a pull request that breaks
+them cannot merge, and `git blame` still shows the original authors.
 
 ## Stage 2: what people asked for
 
@@ -269,8 +325,6 @@ pass on current tools, and the behaviour from stage 2 is unchanged.
 
 ## Stage 4: keeping it going
 
-- [ ] Lint in continuous integration, and add the weekly run against the
-      newest Node.
 - [ ] Get the end-to-end script working.
 - [ ] Publish from CI, if the registries support it, instead of by hand.
 - [ ] A short contributing guide.
