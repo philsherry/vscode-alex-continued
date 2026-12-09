@@ -169,10 +169,13 @@ it.
       stage 3 (see [Build tooling](#build-tooling)).
 - [ ] Add a regression test for the crash, and check it fails without the
       fix.
-- [ ] Drop the old Node versions straight away: set `engines.node` to the
-      supported lower bound, add a `.node-version`, and make the server
-      and client engines agree. (The server says `"node": "*"` and the
-      two `vscode` engines differ, `^1.47.0` and `^1.52.0`.)
+- [x] Drop the old Node versions straight away: `engines.node` is
+      `>=22`, and the `vscode` engine is `^1.52.0`, which is what
+      `vscode-languageclient` 7 needs. The old `^1.47.0` promised versions
+      that could not run the extension. The server's `"node": "*"` was
+      removed. There is no `.node-version` file: `engines` is the
+      contract, continuous integration tests the range, and a pin file
+      ties the project to one tool and one exact version.
 - [ ] Add continuous integration that builds and tests on the Node
       versions above, so later releases do not depend on one person's
       machine.
@@ -247,7 +250,9 @@ Each of these is a separate pull request.
       `tsc --noEmit` as a separate step, and `fs.rm` instead of `rimraf`.
       Try it on its own branch first and check the packaged extension
       still works.
-- [ ] Update TypeScript and ESLint.
+- [ ] Update TypeScript and ESLint, then `@types/node` to match the Node
+      floor. The types for Node 22 need a newer TypeScript than 4.4, and
+      fail to parse with it, so they stay on version 16 until then.
 - [ ] Raise the VS Code engine, and update the language server libraries.
 - [ ] Trial alex 11, or dropping the `alex` package and using its rule
       libraries directly. Alex 11 is ESM-only and sits on older rule
