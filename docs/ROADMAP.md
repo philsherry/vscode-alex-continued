@@ -220,35 +220,25 @@ cannot be reproduced.
 
 ## Stage 1c: a new icon
 
-Soon after the first release, and not blocking it. The current icon is the
-original authors' artwork: a 128 px PNG with an Adobe Illustrator source
-(`media/icon.ai`).
+**Done 9 December 2026, and brought forward.** The Marketplace refused the
+first upload with "The extension icon is too similar to an existing icon",
+because it was the original extension's icon.
 
-- [ ] Redraw it as an SVG, so the source is open and editable without
-      Illustrator, and export a 256 px PNG for the Marketplace (which
-      needs PNG, not SVG).
-- [ ] Make it distinguishable from the original when both are in search
-      results, for example with a small "continued" mark.
-- [ ] Colours from the maintainer's accessibility champion dark palette:
-      background `#15101e` (cream text on it is 15:1), surface `#261d35`,
-      text `#f2e5cf`, accent rose `#c57dad` (6:1 on the background). The
-      purple keeps it close to the current icon. Check contrast again when
-      drawn, and in a small size.
-- [x] Check whether the "alex" wordmark belongs to the alex project.
-      Checked 9 December 2026: yes. `media/icon.png` is the alex logo
-      (the lowercase "alex" with two lines under it, as in
-      `media/logo-alex-purple.svg` in [get-alex/alex](https://github.com/get-alex/alex)),
-      on a circle. That repository is MIT licensed, © 2015 Titus Wormer,
-      and its readme and licence say nothing separate about the logo or a
-      trademark. So the licence lets us reuse it, but the logo is the
-      alex project's identity, and this extension is not made by that
-      project. The new icon should not copy the wordmark. It should be
-      its own mark, in a way that does not suggest the alex project made
-      it. I could not find who drew the logo.
-- [ ] Remove `icon.ai` once the SVG replaces it.
+- [x] Redraw it as an SVG (`media/icon.svg`, the source) with a 256 px PNG
+      export (`media/icon.png`) for the Marketplace, which needs PNG.
+- [x] Make it distinguishable from the original: a lowercase "a" with a
+      squiggle under it, like a linter's underline, then three dots for
+      "continued".
+- [x] Colours from the maintainer's accessibility champion dark palette:
+      background `#15101e`, text `#f2e5cf` (15:1 on the background),
+      accent rose `#c57dad` (6:1), gold `#caa34e` for the dots.
+- [x] Do not copy the alex wordmark. It is the alex project's logo,
+      MIT licensed with no separate trademark notice, and this extension is
+      not made by that project.
+- [x] Remove `icon.ai`. It is still in the git history.
 
-**Open:** whether a subtle nod to the book is welcome in the icon, or
-belongs only in the README credits.
+To re-export the PNG: `rsvg-convert -w 256 -h 256 media/icon.svg -o
+media/icon.png`.
 
 ## Stage 1b: ground rules for contributors
 

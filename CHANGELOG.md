@@ -46,6 +46,8 @@ listed here. Their history is in the git log, and in
 
 ### Changed
 
+- New icon, drawn as an SVG, so it is different from the original
+  extension's. The Marketplace refused the old one as too similar.
 - Markdown files are checked with alex's Markdown mode. Code blocks, inline
   code and link addresses are no longer flagged, and
   `<!--alex ignore invalid-->` comments can silence a single paragraph.

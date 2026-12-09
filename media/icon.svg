@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t d">
+  <title id="t">Alex Linter (Continued)</title>
+  <desc id="d">A lowercase letter a in cream on dark purple, with a rose squiggle under it like a linter's underline, followed by three gold dots.</desc>
+  <rect width="256" height="256" rx="56" fill="#15101e"/>
+  <circle cx="116" cy="112" r="42" fill="none" stroke="#f2e5cf" stroke-width="18"/>
+  <line x1="159" y1="62" x2="159" y2="156" stroke="#f2e5cf" stroke-width="18" stroke-linecap="round"/>
+  <path d="M52 202 q10 -16 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#c57dad" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="188" cy="202" r="6" fill="#caa34e"/>
+  <circle cx="206" cy="202" r="6" fill="#caa34e"/>
+  <circle cx="224" cy="202" r="6" fill="#caa34e"/>
+</svg>
