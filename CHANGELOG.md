@@ -16,6 +16,7 @@ listed here. Their history is in the git log, and in
   installed. Both extensions use the same command, so one of them failed to
   start with "command 'alex-linter.lint' already exists". The warning says to
   uninstall the original and reload, and has a button that shows it.
+- A warning, shown once per file, when a JavaScript config (`.alexrc.js`, `.alexrc.cjs` or `.alexrc.mjs`) is found. The extension never runs it, and used to skip it without saying so.
 
 ### Changed
 

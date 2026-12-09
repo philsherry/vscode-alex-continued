@@ -81,7 +81,7 @@ Options in a config file (`allow`, `noBinary`, `profanitySureness`) win over the
 0 is 'unlikely', 1 is 'maybe' and 2 is 'likely'.
 
 `allow` takes rule IDs, which are not always the word itself. Each finding shows its rule ID in the Problems panel and on hover, next to the message. For example, "disabled" is reported under the rule ID `invalid`, so you would allow
-`invalid`. `.alexrc.js` is not supported, because loading it would run code from the workspace, so a project that relies on one will differ from the command line. The extension also reads `.alexrc.json`, which the command line does not.
+`invalid`. `.alexrc.js` is not supported, because loading it would run code from the workspace, so a project that relies on one will differ from the command line. When the extension finds a `.alexrc.js`, `.alexrc.cjs` or `.alexrc.mjs`, it says so once and ignores it. The extension also reads `.alexrc.json`, which the command line does not.
 
 A small working project is in [`examples/project-config`](examples/project-config):
 an `.alexrc.yaml`, an `.alexignore`, and files to open and see the effect.

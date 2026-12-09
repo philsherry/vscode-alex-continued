@@ -25,9 +25,13 @@ export interface ProjectConfig {
     ignorePath?: string;
     /** A problem reading or parsing a config file, for logging. */
     error?: string;
+    /** A JavaScript config file that was found but not run, so the user can be told. */
+    skippedPath?: string;
 }
 
 const RC_NAMES = ['.alexrc', '.alexrc.json', '.alexrc.yml', '.alexrc.yaml'];
+// Looks like config, but running it would run code from the workspace
+const SKIPPED_RC_NAMES = ['.alexrc.js', '.alexrc.cjs', '.alexrc.mjs'];
 const IGNORE_NAME = '.alexignore';
 
 function readIfFile(file: string): string | undefined {
@@ -51,16 +55,21 @@ function parseConfig(file: string, source: string): Record<string, unknown> {
 }
 
 /** Find the nearest config file, starting at `dir` and walking up. */
-function findConfig(dir: string): { options: Record<string, unknown>; configPath?: string; error?: string } {
+function findConfig(dir: string): { options: Record<string, unknown>; configPath?: string; error?: string; skippedPath?: string } {
+    let skippedPath: string | undefined;
     for (let current = dir; ; current = path.dirname(current)) {
+        // The command line would use a nearer JavaScript config, so say it is being skipped
+        if (!skippedPath) {
+            skippedPath = SKIPPED_RC_NAMES.map((name) => path.join(current, name)).find((file) => readIfFile(file) !== undefined);
+        }
         for (const name of RC_NAMES) {
             const file = path.join(current, name);
             const source = readIfFile(file);
             if (source !== undefined) {
                 try {
-                    return { options: parseConfig(file, source), configPath: file };
+                    return { options: parseConfig(file, source), configPath: file, skippedPath };
                 } catch (e) {
-                    return { options: {}, configPath: file, error: `${ file }: ${ (e as Error).message }` };
+                    return { options: {}, configPath: file, error: `${ file }: ${ (e as Error).message }`, skippedPath };
                 }
             }
         }
@@ -71,7 +80,7 @@ function findConfig(dir: string): { options: Record<string, unknown>; configPath
             try {
                 const alexField = JSON.parse(pkgSource).alex;
                 if (alexField && typeof alexField === 'object') {
-                    return { options: alexField, configPath: pkgFile };
+                    return { options: alexField, configPath: pkgFile, skippedPath };
                 }
             } catch {
                 // An unreadable package.json is not our concern.
@@ -79,7 +88,7 @@ function findConfig(dir: string): { options: Record<string, unknown>; configPath
         }
 
         if (path.dirname(current) === current) {
-            return { options: {} };
+            return { options: {}, skippedPath };
         }
     }
 }
@@ -114,6 +123,7 @@ export function loadProjectConfig(documentUri: string): ProjectConfig {
     result.options = config.options;
     result.configPath = config.configPath;
     result.error = config.error;
+    result.skippedPath = config.skippedPath;
 
     const ignoreFile = findIgnore(dir);
     if (ignoreFile) {

@@ -335,7 +335,7 @@ Much of this is already written on the `feat/alexrc-support` branch.
       `alex` field in `package.json`, and `.alexignore`.
 - [ ] Decide the names of the new extensioned forms. This is decided here,
       once the fixes are out, and not before.
-- [ ] Tell people when a file that looks like config is skipped, such as a
+- [x] Tell people when a file that looks like config is skipped, such as a
       JavaScript one.
 - [x] Fix the README, which says the extension reads "the same files as
       the command line" while it reads more.
