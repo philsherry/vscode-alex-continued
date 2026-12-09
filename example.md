@@ -1,7 +1,7 @@
 # Alex Linter example
 
-Open this file with the extension running. The first paragraph below is
-flagged, and the other cases show what is skipped or silenced.
+Open this file with the extension running. The extension flags the first
+paragraph below, and the other cases show what it skips or silences.
 
 ## Flagged
 
@@ -20,12 +20,12 @@ const master = handicapped;
 
 ## Silenced: one paragraph at a time
 
-Without a comment, this paragraph is flagged: disabled people wrote this
-chapter.
+Without a comment, the extension flags this paragraph: disabled people
+wrote this chapter.
 
 <!--alex ignore invalid-->
 With a comment before it, this one is not: disabled people wrote this
 chapter, and the word is right here.
 
-The comment only covers the paragraph after it, so this one is flagged
-again: disabled people wrote this chapter.
+The comment covers the paragraph after it and no more, so the extension
+flags this one again: disabled people wrote this chapter.

@@ -5,11 +5,11 @@ the repository.
 
 ## Allowed by the config
 
-The rule `invalid` is allowed, so this is not flagged: disabled people wrote
-this chapter.
+The config allows the rule `invalid`, so Alex stays quiet here: disabled
+people wrote this chapter.
 
 ## Still flagged
 
-Other rules still apply, so this is flagged: the master branch.
+Other rules still apply, so Alex flags this: the master branch.
 
 Change `.alexrc.yaml`, save, and the findings update.
