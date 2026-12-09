@@ -101,7 +101,7 @@
         "postinstall": "cd server && npm install && cd ../client && npm install && cd ..",
         "clean": "rimraf client/out && rimraf server/out",
         "test": "npm run test:unit",
-        "test:unit": "tsc -p server && node --test \"server/test/*.test.js\""
+        "test:unit": "tsc -p server && tsc -p client && node --test \"server/test/*.test.js\" \"client/test/*.test.js\""
     },
     "devDependencies": {
         "@types/mocha": "^9.0.0",

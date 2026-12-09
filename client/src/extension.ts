@@ -1,11 +1,12 @@
 import * as path from 'path';
-import { workspace, ExtensionContext } from 'vscode';
+import { commands, extensions, window, workspace, ExtensionContext } from 'vscode';
 import {
     LanguageClient,
     LanguageClientOptions,
     ServerOptions,
     TransportKind
 } from 'vscode-languageclient/node';
+import { CONFLICT_MESSAGE, ORIGINAL_EXTENSION_ID, isOriginalInstalled } from './conflict';
 
 // The language client creates the diagnostic collection with this name. The
 // extension must not create one as well: VS Code warns when a name is used twice.
@@ -14,6 +15,16 @@ const DIAGNOSTICS_COLLECTION_NAME = 'AlexLinter';
 let client: LanguageClient;
 
 export function activate(context: ExtensionContext) {
+    // Tell the user before the clash fails with a message that does not say why
+    if (isOriginalInstalled((id) => extensions.getExtension(id))) {
+        const showExtension = 'Show the original extension';
+        void window.showWarningMessage(CONFLICT_MESSAGE, showExtension).then((choice) => {
+            if (choice === showExtension) {
+                void commands.executeCommand('workbench.extensions.search', `@installed ${ORIGINAL_EXTENSION_ID}`);
+            }
+        });
+    }
+
     ///////////////////////////////////////////////
     /////////////// Server + client ///////////////
     ///////////////////////////////////////////////
