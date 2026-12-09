@@ -81,7 +81,8 @@ Options in a config file (`allow`, `noBinary`, `profanitySureness`) win over
 the VS Code settings above. In a config file `profanitySureness` is a number:
 0 is 'unlikely', 1 is 'maybe' and 2 is 'likely'.
 
-`allow` takes rule IDs, which are not always the word itself. For example,
+`allow` takes rule IDs, which are not always the word itself. Each finding
+shows its rule ID in the Problems panel and on hover, next to the message. For example,
 "disabled" is reported under the rule ID `invalid`, so you would allow
 `invalid`. `.alexrc.js` is not supported, because loading it would run code
 from the workspace, so a project that relies on one will differ from the

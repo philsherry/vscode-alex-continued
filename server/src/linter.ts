@@ -4,6 +4,7 @@ import * as path from 'path';
 
 import { DocumentManager } from './DocumentManager';
 import { AlexVSCode } from './alexVSCode';
+import { quickFixKey } from './codeActions';
 import { loadProjectConfig } from './alexConfig';
 import { Range } from 'vscode';
 import { AlexOptions } from 'alex';
@@ -134,9 +135,11 @@ export function parseLinterResultsIntoDiagnostics(lintResults: any, source: stri
     const docQuickFixes: any = {};
     // console.log(`Parsing results of ${ textDocument.uri }`);
     // Get each error for the file
-    lintResults?.forEach((r: { message: { result: string, replace: string[] }; severity: 1 | 2 | 3 | 4 | undefined, range: Range }, i: number) => {
+    lintResults?.forEach((r: { message: { result: string, replace: string[] }; ruleId?: string; severity: 1 | 2 | 3 | 4 | undefined, range: Range }) => {
         // Create vscode Diagnostic
-        const diagCode: string = 'alexLintError-' + (i + 1);
+        // Show alex's rule ID, so people know what to put in an `allow` list
+        const diagCode: string = r.ruleId || 'alex';
+        const fixKey: string = quickFixKey(diagCode, r.range, r.message?.result);
         const diagnostic: Diagnostic = {
             severity: r.severity,
             code: diagCode,
@@ -146,9 +149,9 @@ export function parseLinterResultsIntoDiagnostics(lintResults: any, source: stri
         };
         // Add quick fix if error is fixable. This will be reused in CodeActionProvider
         if (r.message?.replace?.length) {
-            docQuickFixes[diagCode] = [];
+            docQuickFixes[fixKey] = [];
             r.message.replace.forEach((replace, j: number) => {
-                docQuickFixes[diagCode].push({
+                docQuickFixes[fixKey].push({
                     label: `Change to \`${ replace }\``,
                     value: replace,
                     errId: 'err.id-' + j

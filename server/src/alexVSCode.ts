@@ -56,6 +56,8 @@ export class AlexVSCode {
         let messages = check(this._text, this._settings).messages;
         messages = messages.map((message: any) => ({
             message: this.parseMessage(message.reason),
+            // The rule ID is what goes in an `allow` list, such as `invalid`
+            ruleId: message.ruleId as string | undefined,
             // https://github.com/Microsoft/vscode-languageserver-node/blob/v2.6.2/types/src/main.ts#L130-L147
             severity: message.fatal === true ? 1 : 2,
             range: {

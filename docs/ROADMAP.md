@@ -322,7 +322,7 @@ is bundled, so the stage 3 upgrade does not mean redoing them.
 
 ### 2a: show the rule ID
 
-- [ ] Show the rule ID in the hover instead of `alexLintError-6`, so people
+- [x] Show the rule ID in the hover instead of `alexLintError-6`, so people
       know what to put in an `allow` list.
 
 **Done when:** a diagnostic shows its alex rule ID, with a test.
