@@ -5,6 +5,11 @@ writes about accessibility and disabled people, and found that the
 checker flagged ordinary, respectful uses of words such as "disabled".
 Many roadmap items come from that.
 
+![A line of Markdown in VS Code reading "Why do disabled people even need to be able to do that?", with a squiggle under "disabled". A hover on the squiggle reads: `disabled` may be insensitive, from alexLinter. The same message is repeated at the end of the line.](docs/images/disabled-flagged.png)
+
+Here the word is used respectfully, as the plain name of a group of
+people, and it is flagged anyway.
+
 This page covers two things: how accessible the extension is, and how it
 treats the words it checks.
 
