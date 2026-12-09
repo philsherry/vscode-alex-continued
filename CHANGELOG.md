@@ -10,6 +10,8 @@ listed here. Their history is in the git log, and in
 
 ## [Unreleased]
 
+## [0.6.8] - 2026-12-09
+
 ### Added
 
 - A warning when the original Alex Linter (`tlahmann.alex-linter`) is also
