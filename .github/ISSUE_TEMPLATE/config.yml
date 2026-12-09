@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/philsherry/vscode-alex-continued/discussions
+    about: For anything that isn't a bug yet.
   - name: Report a security problem
     url: https://github.com/philsherry/vscode-alex-continued/security/advisories/new
     about: Please do not open a public issue for a security problem.
