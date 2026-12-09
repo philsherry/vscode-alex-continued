@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to this extension are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
+uses [semantic versioning](https://semver.org/).
+
+Versions up to 0.6.6 were released by the original authors, and are not
+listed here. Their history is in the git log, and in
+[tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex).
+
+## [Unreleased]
+
+### Fixed
+
+- The language server no longer crashes with `Cannot read properties of
+  undefined (reading 'getText')` when a file is closed, renamed or deleted
+  while it is waiting to be checked. This is the crash that stops the
+  extension working until VS Code is restarted.
+
+### Changed
+
+- The minimum VS Code version is now 1.52.0. The manifest said 1.47.0, but
+  the language client the extension uses needs 1.52.0, so the older value
+  promised versions it could not run on.
+
+### Development
+
+- The extension can be built from a fresh checkout again. The build tools
+  were used by the scripts but never listed as dependencies.
+- Added unit tests for the crash fix, run with `npm run test:unit`.
+- Added continuous integration. It type-checks, lints, tests and builds on
+  the oldest supported Node, the current long-term release and the newest
+  release.
+- The package is now built from a list of what to include, so it holds only
+  the bundled client and server, the licence notices, the README and this
+  changelog. A new folder can no longer end up in it by accident.
+- Building the project needs Node 22 or newer.
