@@ -100,6 +100,44 @@ for new versions automatically and find out when something breaks.
   a person to remember. A major version upgrade is its own pull request
   and can be rejected if it is not worth the cost.
 
+### Build tooling
+
+The extension ships as two files, `client/out/extension.js` and
+`server/out/server.js`, and `.vscodeignore` leaves out `node_modules`. That
+only works because a bundler folds the code and its dependencies into
+those files. Without one, the package would have to carry `node_modules`,
+which makes it larger and slower to activate. VS Code's guidance on
+extensions recommends bundling for those reasons, so some bundling step is
+justified.
+
+The current bundler, webpack, is the weak part. Its config has a Microsoft
+copyright header, which suggests it was copied from a VS Code language
+server sample, and it relied on `ts-loader` and `merge-options`, which no
+`package.json` declared. That is part of why the project stopped building
+from a fresh checkout.
+
+The plan, **Proposed**:
+
+- **Stage 1 keeps webpack.** We declare the tools it already uses, and
+  that is what gets the crash fix out.
+- **Stage 3 replaces it with esbuild.** One dependency replaces five
+  (`webpack`, `webpack-cli`, `ts-loader`, `merge-options` and `rimraf`).
+  The config is a short script that bundles the client and the server as
+  two entry points, with `vscode` marked external. It is much faster, and
+  it bundles ESM-only packages, which matters if we ever move to alex 11.
+  The `clean` step can use Node's built-in `fs.rm`.
+- **Type checking stays separate.** esbuild removes types without
+  checking them, so `tsc --noEmit` remains a step of its own, in
+  continuous integration and before a release.
+
+We have not tried esbuild on this project. In particular we do not know
+whether anything in the server needs special handling when bundled. It
+will be tried on its own branch first.
+
+**Open:** whether to pull this forward into stage 1 and skip declaring the
+old tools. It would save a throwaway step, but it makes the first release
+depend on a build change nobody has tested.
+
 ## Stage 0: decisions only the owner can make
 
 Nothing can be released until these are settled. Each has a suggested
@@ -128,7 +166,7 @@ it.
 - [ ] Make the build work from a fresh checkout. It uses `webpack`,
       `ts-loader`, `merge-options` and `rimraf`, which no `package.json`
       declares. In stage 1 we only declare them. Replacing them comes in
-      stage 3.
+      stage 3 (see [Build tooling](#build-tooling)).
 - [ ] Add a regression test for the crash, and check it fails without the
       fix.
 - [ ] Drop the old Node versions straight away: set `engines.node` to the
@@ -204,8 +242,11 @@ recorded in the issue it came from.
 
 Each of these is a separate pull request.
 
-- [ ] Replace the old build chain with a maintained one (the current
-      proposal is esbuild).
+- [ ] Replace webpack with esbuild, as set out under
+      [Build tooling](#build-tooling): two entry points, `vscode` external,
+      `tsc --noEmit` as a separate step, and `fs.rm` instead of `rimraf`.
+      Try it on its own branch first and check the packaged extension
+      still works.
 - [ ] Update TypeScript and ESLint.
 - [ ] Raise the VS Code engine, and update the language server libraries.
 - [ ] Trial alex 11, or dropping the `alex` package and using its rule
