@@ -16,6 +16,8 @@ listed here. Their history is in the git log, and in
   undefined (reading 'getText')` when a file is closed, renamed or deleted
   while it is waiting to be checked. This is the crash that stops the
   extension working until VS Code is restarted.
+- The command palette entry was misspelt "AlexLiner". The command and the
+  settings page now use the name "Alex Linter".
 
 ### Changed
 
