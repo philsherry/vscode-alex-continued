@@ -36,6 +36,9 @@ listed here. Their history is in the git log, and in
   activated by plain text files, so someone working only in Markdown got no
   checking at all. See the
   [research notes](docs/RESEARCH.md#why-markdown-stopped-being-checked-and-what-we-did).
+- VS Code no longer logs the warning "DiagnosticCollection with name
+  'AlexLinter' does already exist" when the extension starts. The
+  extension and the language client each created one.
 - The command palette entry was misspelt "AlexLiner". The command and the
   settings page now use the name "Alex Linter".
 

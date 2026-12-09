@@ -1,6 +1,5 @@
 import * as path from 'path';
 import { workspace, ExtensionContext } from 'vscode';
-import * as vscode from 'vscode';
 import {
     LanguageClient,
     LanguageClientOptions,
@@ -8,15 +7,13 @@ import {
     TransportKind
 } from 'vscode-languageclient/node';
 
+// The language client creates the diagnostic collection with this name. The
+// extension must not create one as well: VS Code warns when a name is used twice.
 const DIAGNOSTICS_COLLECTION_NAME = 'AlexLinter';
-let diagnosticsCollection: vscode.DiagnosticCollection;
 
 let client: LanguageClient;
 
 export function activate(context: ExtensionContext) {
-    // Create diagnostics collection
-    diagnosticsCollection = vscode.languages.createDiagnosticCollection(DIAGNOSTICS_COLLECTION_NAME);
-
     ///////////////////////////////////////////////
     /////////////// Server + client ///////////////
     ///////////////////////////////////////////////
