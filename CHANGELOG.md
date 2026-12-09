@@ -10,6 +10,22 @@ listed here. Their history is in the git log, and in
 
 ## [Unreleased]
 
+### Added
+
+- Project config files are read, so a project can decide what is flagged
+  without every contributor changing their VS Code settings. The extension
+  looks for the nearest `.alexrc`, `.alexrc.json`, `.alexrc.yml`,
+  `.alexrc.yaml` or `alex` field in `package.json`, walking up from the file
+  being checked, and for an `.alexignore` that lists files to skip. Options in
+  a config file win over the VS Code settings. `.alexrc.js` is not loaded,
+  because it would run code from the workspace. Requested in
+  [tlahmann/vscode-alex#8](https://github.com/tlahmann/vscode-alex/issues/8)
+  and [#4](https://github.com/tlahmann/vscode-alex/issues/4).
+- `profanitySureness` in a config file accepts a number (0 to 2) as well as
+  the names the VS Code setting uses.
+- Comments such as `<!--alex ignore invalid-->` silence a paragraph in
+  Markdown files.
+
 ### Fixed
 
 - The language server no longer crashes with `Cannot read properties of
