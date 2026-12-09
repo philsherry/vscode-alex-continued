@@ -173,9 +173,12 @@ it.
       `>=22`, and the `vscode` engine is `^1.52.0`, which is what
       `vscode-languageclient` 7 needs. The old `^1.47.0` promised versions
       that could not run the extension. The server's `"node": "*"` was
-      removed. There is no `.node-version` file: `engines` is the
-      contract, continuous integration tests the range, and a pin file
-      ties the project to one tool and one exact version.
+      removed. There is no `.nvmrc` or `.node-version` file: `engines` is
+      the contract and continuous integration tests the range, so no minor
+      or patch version is written down anywhere. Version managers read
+      different files (nvm reads `.nvmrc`, nodenv reads `.node-version`,
+      asdf and mise only if told to), and a bare major version breaks asdf
+      unless it is configured for it.
 - [ ] Add continuous integration that builds and tests on the Node
       versions above, so later releases do not depend on one person's
       machine.
