@@ -1,10 +1,6 @@
 # Alex Linter (Continued)
 
-> **This continues other people's work.** It picks up
-> [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex), which began as
-> [shinnn/vscode-alex](https://github.com/shinnn/vscode-alex) and hasn't changed
-> since September 2021. Uninstall the original before you install this, because the
-> two can't run together. See [Credit](#credit).
+> **This continues other people's work.** It picks up [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex), which began as [shinnn/vscode-alex](https://github.com/shinnn/vscode-alex) and hasn't changed since September 2021. Uninstall the original before you install this, because the two can't run together. See [Credit](#credit).
 
 A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal phrasing in your text with [alex](https://alexjs.com/):
 
@@ -74,26 +70,18 @@ These comments only work in Markdown files, not in plain text.
 
 ### Project config files
 
-The extension reads project config files in the same style as the `alex`
-command line, so most projects behave the same in the editor and in `alex`.
-It looks for the nearest one, starting in the folder of the file being
-checked and walking up:
+The extension reads project config files in the same style as the `alex` command line, so most projects behave the same in the editor and in `alex`.
+It looks for the nearest one, starting in the folder of the file being checked and walking up:
 
 - `.alexrc`, `.alexrc.json`, `.alexrc.yml` or `.alexrc.yaml`
 - an `alex` key in `package.json`
 - `.alexignore`, which lists files to skip, written like a `.gitignore`
 
-Options in a config file (`allow`, `noBinary`, `profanitySureness`) win over
-the VS Code settings above. In a config file `profanitySureness` is a number:
+Options in a config file (`allow`, `noBinary`, `profanitySureness`) win over the VS Code settings above. In a config file `profanitySureness` is a number:
 0 is 'unlikely', 1 is 'maybe' and 2 is 'likely'.
 
-`allow` takes rule IDs, which are not always the word itself. Each finding
-shows its rule ID in the Problems panel and on hover, next to the message. For example,
-"disabled" is reported under the rule ID `invalid`, so you would allow
-`invalid`. `.alexrc.js` is not supported, because loading it would run code
-from the workspace, so a project that relies on one will differ from the
-command line. The extension also reads `.alexrc.json`, which the command line
-does not.
+`allow` takes rule IDs, which are not always the word itself. Each finding shows its rule ID in the Problems panel and on hover, next to the message. For example, "disabled" is reported under the rule ID `invalid`, so you would allow
+`invalid`. `.alexrc.js` is not supported, because loading it would run code from the workspace, so a project that relies on one will differ from the command line. The extension also reads `.alexrc.json`, which the command line does not.
 
 A small working project is in [`examples/project-config`](examples/project-config):
 an `.alexrc.yaml`, an `.alexignore`, and files to open and see the effect.
