@@ -23,6 +23,8 @@ listed here. Their history is in the git log, and in
   place of `alexLintError-6`, so you know what to put in an `allow` list.
   Quick fixes are matched to their finding by position as well, so they stay
   with the right one when a rule fires more than once.
+- The README opens with a note that this continues the original extension,
+  names its authors, and says to uninstall the original first.
 - The README screenshot is new, in place of the original screencast, which
   showed the old name and messages.
 
