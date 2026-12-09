@@ -77,4 +77,4 @@ changelog and the release notes.
 Releases are cut by the maintainer.
 Change `version` in `package.json` and move the `[Unreleased]` entries in `CHANGELOG.md` under a new `## [x.y.z] - date` heading, in one pull request, and run `npm run release:check` first.
 When that merges to `main`, the Release workflow makes a signed tag, builds the `.vsix`, and creates the GitHub release with the changelog section as its notes.
-Uploading to the Marketplace and Open VSX is still done by hand.
+A second job then publishes the same package to the Marketplace and Open VSX, once the maintainer approves it in the `publish` environment.
