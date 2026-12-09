@@ -10,6 +10,11 @@ listed here. Their history is in the git log, and in
 
 ## [Unreleased]
 
+### Changed
+
+- The README screenshot is new, in place of the original screencast, which
+  showed the old name and messages.
+
 ## [0.6.7] - 2026-12-09
 
 ### Added

@@ -4,7 +4,9 @@ A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal
 
 > Catch insensitive, inconsiderate writing.
 
-![screencast](media/screencast.gif)
+![Part of a Markdown file in VS Code. A paragraph with no comment has the word "disabled" underlined, with a message reading: `disabled` may be insensitive. The next paragraph follows an `<!--alex ignore invalid-->` comment and has no underline. The paragraph after that is underlined again.](media/screenshot-markdown.png)
+
+A comment such as `<!--alex ignore invalid-->` silences the paragraph after it, and only that one.
 
 ## Credit
 
