@@ -1,43 +1,16 @@
-.vscode/**
-.github/**
-**/*.ts
-**/*.map
-.gitignore
-**/tsconfig.json
-**/tsconfig.base.json
-**/tslint.json
-**/.nyc_output/**
-coverage/**
-webpack.config.js
-**/example.*
-media/**
+# Ship only what the extension needs. Everything else is left out by
+# default, so a new folder (notes, scratch files, tests) cannot end up in
+# the published package by accident.
+**
+
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
 !media/icon.png
-node_modules/**
 
-client/node_modules/**/*.md
-client/node_modules/**/AUTHORS
-client/node_modules/**/CHANGELOG
-client/node_modules/**/LICENSE
-client/node_modules/**/examples/**
-client/node_modules/**/example/**
-client/node_modules/**/.travis.yml
-client/node_modules/**/.npmignore
-client/node_modules/**/.editorconfig
-client/node_modules/**/.eslintrc.json
-client/src/**
-client/out/test/**
+# The bundled client and server, and the licence notices for the
+# third-party code bundled into the server.
 !client/out/extension.js
-
-server/node_modules/**/*.md
-server/node_modules/**/AUTHORS
-server/node_modules/**/CHANGELOG
-server/node_modules/**/LICENSE
-server/node_modules/**/examples/**
-server/node_modules/**/example/**
-server/node_modules/**/.travis.yml
-server/node_modules/**/.npmignore
-server/node_modules/**/.editorconfig
-server/node_modules/**/.eslintrc.json
-server/node_modules/**/.jshintrc
-server/src/**
 !server/out/server.js
+!server/out/server.js.LICENSE.txt

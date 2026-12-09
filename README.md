@@ -1,7 +1,4 @@
-# vscode-alex
-
-[![Dependency Status](https://david-dm.org/tlahmann/vscode-alex.svg)](https://david-dm.org/tlahmann/vscode-alex)
-[![devDependency Status](https://david-dm.org/tlahmann/vscode-alex/dev-status.svg)](https://david-dm.org/tlahmann/vscode-alex?type=dev)
+# Alex Linter (Continued)
 
 A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal phrasing in your text with [alex](https://alexjs.com/):
 
@@ -25,7 +22,9 @@ What I'm aiming for, and the order I'll do it in, is in the [roadmap](docs/ROADM
 ## Installation
 
 * Run [`Install Extension`](https://code.visualstudio.com/docs/editor/extension-gallery#_install-an-extension) command from [Command Palette](https://code.visualstudio.com/Docs/editor/codebasics#_command-palette).
-* Search and choose [`AlexJs Linter`](https://marketplace.visualstudio.com/items?itemName=TLahmann.alex-linter).
+* Search for `Alex Linter (Continued)` and choose the one by `philsherry` ([Marketplace](https://marketplace.visualstudio.com/items?itemName=philsherry.alex-linter-continued), [Open VSX](https://open-vsx.org/extension/philsherry/alex-linter-continued)).
+
+**If you have the original `AlexJS Linter` (`tlahmann.alex-linter`) installed, uninstall it first.** Both use the same commands and settings, so they will clash. Your `alex-linter.*` settings carry over unchanged.
 
 See the [extension installation guide](https://code.visualstudio.com/docs/editor/extension-gallery) for details.
 
@@ -36,7 +35,7 @@ The extension should be enabled by default, you can verify this in the VS Code [
 It automatically checks plain text, markdown, tex or other text based files.
 The extension offers quick-fixes to easily replace words with suggestions from `alex`.
 
-If you encounter any issues, feel free to open a ticket on [github](https://github.com/tlahmann/vscode-alex/issues).
+If you encounter any issues, feel free to open a ticket on [github](https://github.com/philsherry/vscode-alex-continued/issues).
 
 ### Extension Settings
 
