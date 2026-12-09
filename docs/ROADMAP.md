@@ -168,11 +168,11 @@ it.
 
 - [x] Guard against a missing document in `executeLinter` and
       `applyTextDocumentEditOnWorkspace` (already on `main`).
-- [ ] Make the build work from a fresh checkout. It uses `webpack`,
+- [x] Make the build work from a fresh checkout. It uses `webpack`,
       `ts-loader`, `merge-options` and `rimraf`, which no `package.json`
       declares. In stage 1 we only declare them. Replacing them comes in
       stage 3 (see [Build tooling](#build-tooling)).
-- [ ] Add a regression test for the crash, and check it fails without the
+- [x] Add a regression test for the crash, and check it fails without the
       fix.
 - [x] Drop the old Node versions straight away: `engines.node` is
       `>=22`, and the `vscode` engine is `^1.52.0`, which is what
@@ -188,8 +188,17 @@ it.
       builds on the oldest supported Node, the current long-term release
       and the newest release, with a weekly run so a new Node release that
       breaks things is noticed. Only the oldest version is a number.
-- [ ] Update `package.json`, README and changelog to the new name,
+- [x] Update `package.json`, README and changelog to the new name,
       publisher and repository (after stage 0).
+- [x] Package only what the extension needs. A whitelist `.vscodeignore`
+      takes the package from 2,115 files to 10, and a `vscode:prepublish`
+      script builds the bundles first so stale output cannot ship.
+- [x] Update dependencies with known vulnerabilities (`npm audit fix`), and
+      move the server and client lockfiles to the current format. Nine
+      findings remain in the server's production dependencies, all through
+      alex 9. They are fixed by the alex upgrade in stage 3. Until then
+      `npm ci` also prints deprecation warnings from those old
+      dependencies and from ESLint 7, which stage 1b replaces.
 - [ ] Package the extension, install it, and open then close a file while
       a check is queued, to confirm the crash is gone.
 - [ ] Publish to the Marketplace and to Open VSX, and tag the release.
