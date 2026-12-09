@@ -15,6 +15,13 @@ body:
       description: Describe the problem, not only the solution. For example, "my book uses a word that alex flags, and I need to keep it".
     validations:
       required: true
+  - type: input
+    id: file-type
+    attributes:
+      label: File type, if this is about one
+      description: "For example Markdown, LaTeX or HTML. Use the name shown in the status bar."
+    validations:
+      required: false
   - type: textarea
     id: solution
     attributes:

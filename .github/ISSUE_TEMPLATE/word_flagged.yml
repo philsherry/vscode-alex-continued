@@ -26,6 +26,7 @@ body:
       options:
         - "It is flagged and should not be"
         - "It should be flagged and is not"
+        - "It flags part of a longer word"
         - "The suggested replacement is wrong"
         - "I cannot turn it off the way I need to"
     validations:

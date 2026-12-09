@@ -25,6 +25,28 @@ body:
     validations:
       required: false
   - type: input
+    id: file-type
+    attributes:
+      label: File type
+      description: |
+        The language mode shown at the right of the status bar, for example
+        Plain Text or Markdown. If nothing is flagged at all, this is the
+        first thing to check: the extension only checks some file types.
+    validations:
+      required: true
+  - type: dropdown
+    id: strategy
+    attributes:
+      label: When does it check?
+      description: "Your `alex-linter.strategy` setting."
+      options:
+        - "On save (the default)"
+        - "As I type"
+        - "Only when I run the command"
+        - "I am not sure"
+    validations:
+      required: false
+  - type: input
     id: extension-version
     attributes:
       label: Extension version
