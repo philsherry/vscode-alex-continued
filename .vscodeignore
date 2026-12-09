@@ -40,4 +40,5 @@ server/node_modules/**/.editorconfig
 server/node_modules/**/.eslintrc.json
 server/node_modules/**/.jshintrc
 server/src/**
+server/test/**
 !server/out/server.js
