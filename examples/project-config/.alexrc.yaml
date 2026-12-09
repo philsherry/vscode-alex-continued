@@ -1,0 +1,11 @@
+# Project settings for Alex. The extension reads this file for every file in
+# this folder, and it wins over the VS Code settings.
+#
+# `allow` takes rule IDs, which are not always the word itself: "disabled"
+# belongs to the rule `invalid`.
+allow:
+  - invalid
+
+# 0 is the most sensitive and 2 the least. Names work in the VS Code setting;
+# in a project file, use the number.
+profanitySureness: 2
