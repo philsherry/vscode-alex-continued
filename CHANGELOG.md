@@ -10,6 +10,13 @@ listed here. Their history is in the git log, and in
 
 ## [Unreleased]
 
+### Added
+
+- A warning when the original Alex Linter (`tlahmann.alex-linter`) is also
+  installed. Both extensions use the same command, so one of them failed to
+  start with "command 'alex-linter.lint' already exists". The warning says to
+  uninstall the original and reload, and has a button that shows it.
+
 ### Changed
 
 - The README screenshot is new, in place of the original screencast, which
