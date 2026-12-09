@@ -10,6 +10,8 @@ listed here. Their history is in the git log, and in
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-09
+
 ### Added
 
 - Project config files are read, so a project can decide what is flagged
