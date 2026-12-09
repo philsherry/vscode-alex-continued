@@ -19,6 +19,11 @@ listed here. Their history is in the git log, and in
 
 ### Changed
 
+- The extension is now **Alex Linter (Continued)**, published as
+  `philsherry.alex-linter-continued`, with the version continuing from the
+  original's 0.6.6. Uninstall the original `tlahmann.alex-linter` first, as
+  both use the same commands and settings. The `alex-linter.*` settings are
+  unchanged.
 - The minimum VS Code version is now 1.52.0. The manifest said 1.47.0, but
   the language client the extension uses needs 1.52.0, so the older value
   promised versions it could not run on.
