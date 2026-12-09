@@ -21,8 +21,8 @@ What I'm aiming for, and the order I'll do it in, is in the [roadmap](docs/ROADM
 
 ## Installation
 
-* Run [`Install Extension`](https://code.visualstudio.com/docs/editor/extension-gallery#_install-an-extension) command from [Command Palette](https://code.visualstudio.com/Docs/editor/codebasics#_command-palette).
-* Search for `Alex Linter (Continued)` and choose the one by `philsherry` ([Marketplace](https://marketplace.visualstudio.com/items?itemName=philsherry.alex-linter-continued), [Open VSX](https://open-vsx.org/extension/philsherry/alex-linter-continued)).
+- Run [`Install Extension`](https://code.visualstudio.com/docs/editor/extension-gallery#_install-an-extension) command from [Command Palette](https://code.visualstudio.com/Docs/editor/codebasics#_command-palette).
+- Search for `Alex Linter (Continued)` and choose the one by `philsherry` ([Marketplace](https://marketplace.visualstudio.com/items?itemName=philsherry.alex-linter-continued), [Open VSX](https://open-vsx.org/extension/philsherry/alex-linter-continued)).
 
 **If you have the original `AlexJS Linter` (`tlahmann.alex-linter`) installed, uninstall it first.** Both use the same commands and settings, so they will clash. Your `alex-linter.*` settings carry over unchanged.
 
@@ -90,10 +90,10 @@ an `.alexrc.yaml`, an `.alexignore`, and files to open and see the effect.
 
 ## Future features
 
-* Quick-Fix extension 
-  * Implement a 'change all occurrences' and 'change in all files' feature
-  * Implement an 'ignore this'/'ignore all' functionality
-* Extend the filetypes to check
+- Quick-Fix extension 
+  - Implement a 'change all occurrences' and 'change in all files' feature
+  - Implement an 'ignore this'/'ignore all' functionality
+- Extend the filetypes to check
 
 ## License
 

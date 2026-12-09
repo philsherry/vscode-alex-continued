@@ -66,6 +66,8 @@ listed here. Their history is in the git log, and in
   extension in the test window. Added build, test, lint and package tasks.
   `npm test` now runs the unit tests, and the dead end-to-end launch entry
   and `tslint` setting are gone.
+- Added a `.markdownlint.yaml`, the same as the maintainer's other
+  projects, and fixed the Markdown it flagged.
 - Added continuous integration. It type-checks, lints, tests and builds on
   the oldest supported Node, the current long-term release and the newest
   release.
