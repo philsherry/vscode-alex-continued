@@ -4,9 +4,9 @@ A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal
 
 > Catch insensitive, inconsiderate writing.
 
-![Part of a Markdown file in VS Code. A paragraph with no comment has the word "disabled" underlined, with a message reading: `disabled` may be insensitive. The next paragraph follows an `<!--alex ignore invalid-->` comment and has no underline. The paragraph after that is underlined again.](media/screenshot-markdown.png)
+![The example Markdown file open in VS Code. Under "Flagged", the words motherland, addicts, his and crazy are underlined. Under "Skipped: code and link addresses", the inline code, the link address and the fenced code block have no underlines. Under "Silenced: one paragraph at a time", the word disabled is underlined in the first paragraph, not underlined in the paragraph after an alex ignore comment, and underlined again in the paragraph after that. A message at the end of each flagged line reads, for example, `disabled` may be insensitive.](media/screenshot-markdown.png)
 
-A comment such as `<!--alex ignore invalid-->` silences the paragraph after it, and only that one.
+The extension flags words in your prose, skips code and link addresses in Markdown, and a comment such as `<!--alex ignore invalid-->` silences the paragraph after it, and only that one.
 
 ## Credit
 
