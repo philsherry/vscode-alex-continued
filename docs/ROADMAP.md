@@ -218,6 +218,29 @@ Covers: the crash; [tlahmann/vscode-alex#11](https://github.com/tlahmann/vscode-
 **Done when:** the extension installs from both registries, and the crash
 cannot be reproduced.
 
+## Stage 1c: a new icon
+
+Soon after the first release, and not blocking it. The current icon is the
+original authors' artwork: a 128 px PNG with an Adobe Illustrator source
+(`media/icon.ai`).
+
+- [ ] Redraw it as an SVG, so the source is open and editable without
+      Illustrator, and export a 256 px PNG for the Marketplace (which
+      needs PNG, not SVG).
+- [ ] Make it distinguishable from the original when both are in search
+      results, for example with a small "continued" mark.
+- [ ] Colours from the maintainer's accessibility champion dark palette:
+      background `#15101e` (cream text on it is 15:1), surface `#261d35`,
+      text `#f2e5cf`, accent rose `#c57dad` (6:1 on the background). The
+      purple keeps it close to the current icon. Check contrast again when
+      drawn, and in a small size.
+- [ ] Check whether the "alex" wordmark belongs to the alex project, and
+      if so, what its licence allows, before redrawing it.
+- [ ] Remove `icon.ai` once the SVG replaces it.
+
+**Open:** whether a subtle nod to the book is welcome in the icon, or
+belongs only in the README credits.
+
 ## Stage 1b: ground rules for contributors
 
 Done straight after stage 1 and before any feature work, because the
