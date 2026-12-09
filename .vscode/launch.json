@@ -20,6 +20,21 @@
             "preLaunchTask": "build"
         },
         {
+            "type": "extensionHost",
+            "request": "launch",
+            "name": "Launch Client (Markdown only)",
+            "runtimeExecutable": "${execPath}",
+            "args": [
+                "--extensionDevelopmentPath=${workspaceRoot}",
+                "--disable-extension=tlahmann.alex-linter",
+                "${workspaceRoot}/example.md"
+            ],
+            "outFiles": [
+                "${workspaceRoot}/client/out/**/*.js"
+            ],
+            "preLaunchTask": "build"
+        },
+        {
             "type": "node",
             "request": "attach",
             "name": "Attach to Server",
