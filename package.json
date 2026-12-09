@@ -43,7 +43,7 @@
     "contributes": {
         "configuration": {
             "type": "object",
-            "title": "AlexJS Linter",
+            "title": "Alex Linter",
             "properties": {
                 "alex-linter.strategy": {
                     "type": "string",
@@ -63,7 +63,7 @@
                 "alex-linter.noBinary": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Control whether AlexJS Linter warns for pairs like 'he or she'."
+                    "description": "Control whether Alex Linter warns for pairs like 'he or she'."
                 },
                 "alex-linter.profanitySureness": {
                     "type": "string",
@@ -85,7 +85,7 @@
         "commands": [
             {
                 "command": "alex-linter.lint",
-                "title": "AlexLiner: Check for insensitive, inconsiderate writing"
+                "title": "Alex Linter: Check for insensitive, inconsiderate writing"
             }
         ]
     },
