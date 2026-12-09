@@ -9,6 +9,15 @@ import {
 import { DocumentManager } from './DocumentManager';
 import { applyTextDocumentEditOnWorkspace } from './clientUtils';
 
+// Quick fixes are stored per finding. The rule ID alone is not enough, since
+// one rule can fire many times in a document, and two rules can share an ID
+// and a position (alex reports `addict` as both equality and profanity), so
+// the position and message are part of the key.
+export function quickFixKey(code: string | number | undefined, range: { start: { line: number, character: number } }, message: string | undefined): string {
+    return `${ code }@${ range.start.line }:${ range.start.character }:${ message }`;
+}
+
+
 // Status notifications
 interface StatusParams {
     state: string;
@@ -37,9 +46,9 @@ export function provideQuickFixCodeActions(textDocument: TextDocument, codeActio
     const quickFixCodeActions: CodeAction[] = [];
     for (const diagnostic of codeActionParams.context.diagnostics) {
         // Get corresponding QuickFix if existing and convert it as QuickAction
-        const diagCode: string = diagnostic.code + '';
-        if (docQuickFixes && docQuickFixes[diagCode]) {
-            for (const quickFix of docQuickFixes[diagCode]) {
+        const fixKey: string = quickFixKey(diagnostic.code, diagnostic.range, diagnostic.message);
+        if (docQuickFixes && docQuickFixes[fixKey]) {
+            for (const quickFix of docQuickFixes[fixKey]) {
                 const codeActions = createQuickFixCodeActions(diagnostic, quickFix, textDocument.uri);
                 quickFixCodeActions.push(...codeActions);
             }

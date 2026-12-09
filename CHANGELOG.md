@@ -19,6 +19,10 @@ listed here. Their history is in the git log, and in
 
 ### Changed
 
+- Each finding now shows alex's rule ID (such as `invalid` or `he-she`) in
+  place of `alexLintError-6`, so you know what to put in an `allow` list.
+  Quick fixes are matched to their finding by position as well, so they stay
+  with the right one when a rule fires more than once.
 - The README screenshot is new, in place of the original screencast, which
   showed the old name and messages.
 
