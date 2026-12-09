@@ -1,8 +1,5 @@
 # Contributing
 
-> **Proposed.** The maintainer has not yet confirmed these rules. Items
-> marked *coming* depend on [stage 1b of the roadmap](../docs/ROADMAP.md#stage-1b-ground-rules-for-contributors).
-
 Thank you for helping. Please read the [code of conduct](CODE_OF_CONDUCT.md)
 and the [roadmap](../docs/ROADMAP.md) first, so your work fits the plan.
 The reasoning behind past decisions is in [RESEARCH.md](../docs/RESEARCH.md).

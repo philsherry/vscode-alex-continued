@@ -1,7 +1,5 @@
 # Security policy
 
-> **Proposed.** The maintainer has not yet confirmed this policy.
-
 ## Reporting a vulnerability
 
 Please do not open a public issue for a security problem.

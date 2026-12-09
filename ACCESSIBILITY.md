@@ -1,7 +1,5 @@
 # Accessibility
 
-> **Proposed.** The maintainer has not yet confirmed this statement.
-
 This project exists partly because of accessibility work. Its maintainer
 writes about accessibility and disabled people, and found that the
 checker flagged ordinary, respectful uses of words such as "disabled".

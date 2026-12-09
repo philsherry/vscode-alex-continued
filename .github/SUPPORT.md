@@ -1,7 +1,5 @@
 # Getting help
 
-> **Proposed.** The maintainer has not yet confirmed this page.
-
 - **A bug or a crash:** open an issue using the bug report template.
   Include your VS Code version, the extension version and, if you can,
   the text that triggered it.
