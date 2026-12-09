@@ -65,9 +65,10 @@ These comments only work in Markdown files, not in plain text.
 
 ### Project config files
 
-The extension reads the same config files as the `alex` command line, so the
-editor and `alex` give the same results. It looks for the nearest one,
-starting in the folder of the file being checked and walking up:
+The extension reads project config files in the same style as the `alex`
+command line, so most projects behave the same in the editor and in `alex`.
+It looks for the nearest one, starting in the folder of the file being
+checked and walking up:
 
 - `.alexrc`, `.alexrc.json`, `.alexrc.yml` or `.alexrc.yaml`
 - an `alex` key in `package.json`
@@ -80,7 +81,9 @@ the VS Code settings above. In a config file `profanitySureness` is a number:
 `allow` takes rule IDs, which are not always the word itself. For example,
 "disabled" is reported under the rule ID `invalid`, so you would allow
 `invalid`. `.alexrc.js` is not supported, because loading it would run code
-from the workspace.
+from the workspace, so a project that relies on one will differ from the
+command line. The extension also reads `.alexrc.json`, which the command line
+does not.
 
 ## Future features
 
