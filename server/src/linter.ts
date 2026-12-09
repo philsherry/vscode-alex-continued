@@ -37,6 +37,11 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
     // In case lint was queues, get most recent version of textDocument
     textDocument = docManager.getUpToDateTextDocument(textDocument);
 
+    // The document may have been closed or deleted while the lint was queued
+    if (!textDocument) {
+        return [];
+    }
+
     // Propose to replace tabs by spaces if there are, because CodeNarc hates tabs :/
     const source: string = textDocument.getText();
     const fileNm = path.basename(textDocument.uri);

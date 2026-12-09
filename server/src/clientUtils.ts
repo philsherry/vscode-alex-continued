@@ -6,6 +6,9 @@ import { Diagnostic } from 'vscode-languageserver';
 // Apply updated source into the client TextDocument
 export async function applyTextDocumentEditOnWorkspace(docManager: DocumentManager, textDocument: TextDocument, diagnostic: Diagnostic, edits: string) {
     textDocument = docManager.getUpToDateTextDocument(textDocument);
+    if (!textDocument) {
+        return;
+    }
     const textDocEdit: TextDocumentEdit = createTextDocumentEdit(textDocument, diagnostic, edits);
     const applyWorkspaceEdits: WorkspaceEdit = {
         documentChanges: [textDocEdit]
