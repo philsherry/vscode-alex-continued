@@ -143,10 +143,10 @@ depend on a build change nobody has tested.
 
 ## Stage 0: decisions only the owner can make
 
-Nothing can be released until these are settled. Each has a suggested
-answer.
+Nothing can be released until these are settled. All four were decided
+on 9 December 2026, accepting the suggested answers.
 
-| Decision | Why it blocks | Proposed |
+| Decision | Why it blocks | Decided |
 |---|---|---|
 | Where the project lives on GitHub | Everything outward-facing needs a home, and upstream pull requests need a fork. | **Rename the existing fork** `philsherry/vscode-alex` to `vscode-alex-continued`. It keeps GitHub's "forked from" link, so pull requests to the original still work, and GitHub redirects the old URL. A new repository loses both. |
 | Publisher ID, on the Visual Studio Marketplace and Open VSX | It must be identical on both and in `package.json`. Until then nothing may go out under the original's identity. | **`philsherry`**, so it can be reused for other extensions. On 9 December 2026 neither registry showed a publisher or namespace with that name: the Marketplace publisher page and the Open VSX namespace both returned "not found", where known publishers returned a page. That is a public lookup, not a reservation, and the Marketplace may not list a publisher that has no extensions yet. The sign-up form is the real test. |
@@ -156,7 +156,9 @@ answer.
 Because the extension ID changes, the README will tell people to uninstall
 the original first.
 
-**Done when:** all four are decided and written down.
+**Done when:** all four are decided and written down. Done. Applying
+them to `package.json`, the README and the changelog is the first
+Stage 1 item still open.
 
 ## Stage 1: release the crash fix
 

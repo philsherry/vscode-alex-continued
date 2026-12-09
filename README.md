@@ -59,3 +59,8 @@ Copyright (c) 2015 [Shinnosuke Watanabe](https://github.com/shinnn)
 Copyright (c) 2020 [Tobias Lahmann](https://github.com/tlahmann)
 
 Licensed under [the MIT License](./LICENSE).
+
+## Contributing and support
+
+Read the [contributing guide](.github/CONTRIBUTING.md) and the [code of conduct](.github/CODE_OF_CONDUCT.md) before opening a pull request.
+For help, see [SUPPORT.md](.github/SUPPORT.md). For the extension's accessibility and how it treats the words it flags, see [ACCESSIBILITY.md](ACCESSIBILITY.md).
