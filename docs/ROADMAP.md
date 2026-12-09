@@ -207,9 +207,9 @@ it.
       alex 9. They are fixed by the alex upgrade in stage 3. Until then
       `npm ci` also prints deprecation warnings from those old
       dependencies and from ESLint 7, which stage 1b replaces.
-- [ ] Package the extension, install it, and open then close a file while
+- [x] Package the extension, install it, and open then close a file while
       a check is queued, to confirm the crash is gone.
-- [ ] Publish to the Marketplace and to Open VSX, and tag the release.
+- [x] Publish to the Marketplace and to Open VSX, and tag the release.
 
 Covers: the crash; [tlahmann/vscode-alex#11](https://github.com/tlahmann/vscode-alex/issues/11)
 (publish to Open VSX); [shinnn/vscode-alex#5](https://github.com/shinnn/vscode-alex/issues/5)
