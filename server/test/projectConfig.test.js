@@ -127,3 +127,21 @@ test('a broken config does not stop the file being linted', async () => {
 	}
 	assert.ok(logged.some((line) => line.includes('config error')), 'the problem was logged');
 });
+
+test('a skipped JavaScript config is announced once, however many times the file is linted', async () => {
+	const { executeLinter } = require('../out/linter');
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'alex-skipped-'));
+	roots.push(root);
+	fs.writeFileSync(path.join(root, '.alexrc.js'), 'module.exports = {}');
+	const file = path.join(root, 'doc.md');
+	fs.writeFileSync(file, 'Nothing odd here.');
+	const doc = TextDocument.create(pathToFileURL(file).href, 'markdown', 1, 'Nothing odd here.');
+	const docManager = fakeDocManager({ upToDate: doc });
+
+	await executeLinter(doc, docManager);
+	await executeLinter(doc, docManager);
+
+	assert.equal(docManager.warnings.length, 1);
+	assert.match(docManager.warnings[0], /\.alexrc\.js/);
+	assert.match(docManager.warnings[0], /\.alexrc\.yaml/);
+});

@@ -232,3 +232,24 @@ test('config and ignore are found independently', () => {
 	assert.equal(config.ignored, true);
 	assert.deepEqual(config.options, { noBinary: true });
 });
+
+test('a JavaScript config is reported as skipped, not run', () => {
+	for (const name of ['.alexrc.js', '.alexrc.cjs', '.alexrc.mjs']) {
+		const p = project({ [name]: 'throw new Error("must not run")', 'doc.md': '' });
+		const result = p.load('doc.md');
+		assert.equal(result.skippedPath, path.join(p.root, name));
+		assert.deepEqual(result.options, {});
+	}
+});
+
+test('a JavaScript config in a nearer folder is reported even when a supported one sits further up', () => {
+	const p = project({ '.alexrc.yaml': 'allow: [invalid]', 'sub/.alexrc.js': 'module.exports = {}', 'sub/doc.md': '' });
+	const result = p.load('sub/doc.md');
+	assert.equal(result.skippedPath, path.join(p.root, 'sub', '.alexrc.js'));
+	assert.deepEqual(result.options, { allow: ['invalid'] });
+});
+
+test('no JavaScript config: nothing is reported as skipped', () => {
+	const p = project({ '.alexrc.yaml': 'allow: [invalid]', 'doc.md': '' });
+	assert.equal(p.load('doc.md').skippedPath, undefined);
+});

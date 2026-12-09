@@ -32,6 +32,24 @@ export const commands = [
     COMMAND_LINT_QUICKFIX
 ];
 
+// Paths already reported, so the message shows once and not on every lint
+const reportedSkippedConfigs = new Set<string>();
+
+export function skippedConfigMessage(file: string): string {
+    return `Alex found ${ path.basename(file) } but does not run JavaScript config files, because that would run code from your project. ` +
+        'It is ignored. Move the options to .alexrc.yaml or .alexrc.json.';
+}
+
+function warnAboutSkippedConfig(file: string | undefined, docManager: DocumentManager) {
+    if (!file || reportedSkippedConfigs.has(file)) {
+        return;
+    }
+    reportedSkippedConfigs.add(file);
+    console.warn('VsCode Alex config skipped: ' + file);
+    // Resolves when the user dismisses it, so do not wait for it
+    Promise.resolve(docManager.connection.window.showWarningMessage(skippedConfigMessage(file))).catch(() => undefined);
+}
+
 // Validate a file
 export async function executeLinter(textDocument: TextDocument, docManager: DocumentManager, opts: any = { fix: false, format: false }): Promise<TextEdit[]> {
     // const perfStart = performance.now();
@@ -49,6 +67,7 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
     if (project.error) {
         console.error('VsCode Alex config error: ' + project.error);
     }
+    warnAboutSkippedConfig(project.skippedPath, docManager);
     if (project.ignored) {
         if (!opts.format) {
             await docManager.resetDiagnostics(textDocument.uri);
