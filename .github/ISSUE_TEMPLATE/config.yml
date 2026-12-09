@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/philsherry/vscode-alex-continued/security/advisories/new
+    about: Please do not open a public issue for a security problem.
+  - name: Report a code of conduct problem
+    url: https://github.com/philsherry/vscode-alex-continued/blob/main/.github/CODE_OF_CONDUCT.md
+    about: See the code of conduct for how to report to conduct@philsherry.co.uk.
+  - name: Read the roadmap
+    url: https://github.com/philsherry/vscode-alex-continued/blob/main/docs/ROADMAP.md
+    about: See what is planned, and in what order.
