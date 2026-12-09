@@ -42,7 +42,8 @@ listed here. Their history is in the git log, and in
 
 - The extension can be built from a fresh checkout again. The build tools
   were used by the scripts but never listed as dependencies.
-- Added unit tests for the crash fix, run with `npm run test:unit`.
+- Added unit tests for the crash fix, Markdown checking and reading project
+  config files, run with `npm run test:unit`.
 - Added continuous integration. It type-checks, lints, tests and builds on
   the oldest supported Node, the current long-term release and the newest
   release.

@@ -63,6 +63,28 @@ Disabled people wrote this chapter, and the word is right here.
 
 These comments only work in Markdown files, not in plain text.
 
+### Project config files
+
+The extension reads project config files in the same style as the `alex`
+command line, so most projects behave the same in the editor and in `alex`.
+It looks for the nearest one, starting in the folder of the file being
+checked and walking up:
+
+- `.alexrc`, `.alexrc.json`, `.alexrc.yml` or `.alexrc.yaml`
+- an `alex` key in `package.json`
+- `.alexignore`, which lists files to skip, written like a `.gitignore`
+
+Options in a config file (`allow`, `noBinary`, `profanitySureness`) win over
+the VS Code settings above. In a config file `profanitySureness` is a number:
+0 is 'unlikely', 1 is 'maybe' and 2 is 'likely'.
+
+`allow` takes rule IDs, which are not always the word itself. For example,
+"disabled" is reported under the rule ID `invalid`, so you would allow
+`invalid`. `.alexrc.js` is not supported, because loading it would run code
+from the workspace, so a project that relies on one will differ from the
+command line. The extension also reads `.alexrc.json`, which the command line
+does not.
+
 ## Future features
 
 * Quick-Fix extension 

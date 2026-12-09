@@ -4,6 +4,7 @@ import * as path from 'path';
 
 import { DocumentManager } from './DocumentManager';
 import { AlexVSCode } from './alexVSCode';
+import { loadProjectConfig } from './alexConfig';
 import { Range } from 'vscode';
 import { AlexOptions } from 'alex';
 // const { performance } = require('perf_hooks');
@@ -42,6 +43,18 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
         return [];
     }
 
+    // Honour a project's .alexignore and .alexrc, as the Alex CLI does
+    const project = loadProjectConfig(textDocument.uri);
+    if (project.error) {
+        console.error('VsCode Alex config error: ' + project.error);
+    }
+    if (project.ignored) {
+        if (!opts.format) {
+            await docManager.resetDiagnostics(textDocument.uri);
+        }
+        return [];
+    }
+
     // Propose to replace tabs by spaces if there are, because CodeNarc hates tabs :/
     const source: string = textDocument.getText();
     const fileNm = path.basename(textDocument.uri);
@@ -65,7 +78,8 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
 
     // Get settings and stop if action not enabled
     const settings = await docManager.getDocumentSettings(textDocument.uri);
-    const linter = new AlexVSCode(settings as AlexOptions);
+    // A config file in the project wins over the VS Code settings
+    const linter = new AlexVSCode({ ...settings, ...project.options } as AlexOptions);
 
     // Run alexVSCode linter
     try {
