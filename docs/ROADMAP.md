@@ -309,13 +309,13 @@ is bundled, so the stage 3 upgrade does not mean redoing them.
 
 Much of this is already written on the `feat/alexrc-support` branch.
 
-- [ ] Read `.alexrc`, `.alexrc.yml`, `.alexrc.yaml`, `.alexrc.json`, an
+- [x] Read `.alexrc`, `.alexrc.yml`, `.alexrc.yaml`, `.alexrc.json`, an
       `alex` field in `package.json`, and `.alexignore`.
 - [ ] Decide the names of the new extensioned forms. This is decided here,
       once the fixes are out, and not before.
 - [ ] Tell people when a file that looks like config is skipped, such as a
       JavaScript one.
-- [ ] Fix the README, which says the extension reads "the same files as
+- [x] Fix the README, which says the extension reads "the same files as
       the command line" while it reads more.
 
 Covers: [tlahmann/vscode-alex#8](https://github.com/tlahmann/vscode-alex/issues/8)
