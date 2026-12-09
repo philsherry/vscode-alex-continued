@@ -11,6 +11,7 @@ A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal
 This is a continuation of [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex), which hasn't had a change since September 2021.
 It began as [shinnn/vscode-alex](https://github.com/shinnn/vscode-alex) by Shinnosuke Watanabe (2015), and Tobias Lahmann took it on from 2020.
 Nearly all of the code is theirs.
+The checking itself is done by [alex](https://alexjs.com/), by Titus Wormer and contributors. This extension is not made by the alex project.
 Their full history is kept here, and both are named in the [licence](LICENSE).
 
 I'm carrying it on to fix bugs and add things people have asked for, starting with the language server crash when a file is closed while it's waiting to be checked, and support for `.alexrc` and `.alexignore` files, which [miffels asked for in tlahmann/vscode-alex#8](https://github.com/tlahmann/vscode-alex/issues/8).

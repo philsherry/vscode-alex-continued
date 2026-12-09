@@ -234,8 +234,17 @@ original authors' artwork: a 128 px PNG with an Adobe Illustrator source
       text `#f2e5cf`, accent rose `#c57dad` (6:1 on the background). The
       purple keeps it close to the current icon. Check contrast again when
       drawn, and in a small size.
-- [ ] Check whether the "alex" wordmark belongs to the alex project, and
-      if so, what its licence allows, before redrawing it.
+- [x] Check whether the "alex" wordmark belongs to the alex project.
+      Checked 9 December 2026: yes. `media/icon.png` is the alex logo
+      (the lowercase "alex" with two lines under it, as in
+      `media/logo-alex-purple.svg` in [get-alex/alex](https://github.com/get-alex/alex)),
+      on a circle. That repository is MIT licensed, © 2015 Titus Wormer,
+      and its readme and licence say nothing separate about the logo or a
+      trademark. So the licence lets us reuse it, but the logo is the
+      alex project's identity, and this extension is not made by that
+      project. The new icon should not copy the wordmark. It should be
+      its own mark, in a way that does not suggest the alex project made
+      it. I could not find who drew the logo.
 - [ ] Remove `icon.ai` once the SVG replaces it.
 
 **Open:** whether a subtle nod to the book is welcome in the icon, or
