@@ -36,6 +36,9 @@ npm run webpack
 
 To debug the language server as well, choose **Client + Server**.
 
+To check that a Markdown file alone starts the extension, choose **Launch
+Client (Markdown only)**. It opens only `example.md`.
+
 The same steps are in the Command Palette as tasks: **Tasks: Run Build
 Task**, **Tasks: Run Test Task**, and **Tasks: Run Task** for `lint` and
 `package`. `package` writes a `.vsix` to `tmp/package/`. Running the tests
