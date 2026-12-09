@@ -208,11 +208,34 @@ and that the standard is checked by machines, not argued about in reviews.
 
 Everything here is **Proposed** until the owner confirms it.
 
-**What is there today:** ESLint with its recommended rules and `semi`,
-with `no-unused-vars` and `no-explicit-any` switched off. There is no
-formatter, no `.editorconfig` and no check on commit messages. The code
+**What is there today:** ESLint 7.32.0 with typescript-eslint 4.31.2 and
+TypeScript 4.4.3, configured in the old `.eslintrc.js` format. That format
+is not just dated: ESLint 10, the current release, no longer reads
+`.eslintrc*` files at all. The rules are ESLint's recommended set and
+`semi`, with `no-unused-vars` and `no-explicit-any` switched off. There is
+no formatter, no `.editorconfig` and no check on commit messages. The code
 mixes 4-space indents in the source with tabs in the build config. The
 new test file is not linted, as lint only covers `src`.
+
+**The toolchain comes first, in this order,** because each step needs the
+one before it:
+
+1. **TypeScript 4.4 to the newest 6.0 release.** typescript-eslint 8
+   needs TypeScript 4.8.4 or newer, and it supports versions below 6.1, so
+   TypeScript 7 is not an option for it yet. The `tsconfig` files may need
+   changes, as options that were fine in 4.4 are deprecated now.
+2. **`@types/node` to match the Node floor.** Its current types do not
+   parse with TypeScript 4.4, so this waits for step 1.
+3. **ESLint 7 to 10 and typescript-eslint 4 to 8, with an
+   `eslint.config.js`** (the "flat" format) in place of `.eslintrc.js`.
+   That skips two major versions, so it follows ESLint's migration guides
+   for 8, 9 and 10. ESLint 10 needs Node `^20.19`, `^22.13` or `>=24`, and
+   our floor is `>=22`. **Open:** raise the floor to `>=22.13`, which
+   writes a minor version into `engines`, or accept that 22.0 to 22.12
+   cannot run the linter.
+
+Each step is its own pull request, and the checks must pass after each.
+The rules below build on a current ESLint and are not started before it.
 
 - [ ] **A formatter** so layout is never a review comment. The suggestion
       is Prettier, which covers TypeScript, JavaScript, JSON, Markdown and
@@ -309,9 +332,9 @@ Each of these is a separate pull request.
       `tsc --noEmit` as a separate step, and `fs.rm` instead of `rimraf`.
       Try it on its own branch first and check the packaged extension
       still works.
-- [ ] Update TypeScript and ESLint, then `@types/node` to match the Node
-      floor. The types for Node 22 need a newer TypeScript than 4.4, and
-      fail to parse with it, so they stay on version 16 until then.
+- [x] TypeScript, `@types/node`, ESLint and typescript-eslint, moved to
+      [stage 1b](#stage-1b-ground-rules-for-contributors) because the lint
+      rules depend on them.
 - [ ] Raise the VS Code engine, and update the language server libraries.
 - [ ] Trial alex 11, or dropping the `alex` package and using its rule
       libraries directly. Alex 11 is ESM-only and sits on older rule
