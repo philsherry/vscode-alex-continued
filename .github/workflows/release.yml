@@ -2,8 +2,9 @@
 name: Release
 
 # When a merge to main changes the version, tag it with a signed tag, build the
-# package, and create the GitHub release from the changelog. Publishing to the
-# Marketplace and Open VSX is a separate step, done by hand for now.
+# package, and create the GitHub release from the changelog. A second job then
+# publishes that same package to the Visual Studio Marketplace and Open VSX. It
+# waits for approval, because the `publish` environment requires a reviewer.
 on:
   workflow_dispatch:
   push:
@@ -20,6 +21,9 @@ jobs:
   release:
     name: Tag and release
     runs-on: ubuntu-latest
+    outputs:
+      created: ${{ steps.tag_check.outputs.exists == 'false' }}
+      version: ${{ steps.version.outputs.version }}
     env:
       # The fingerprint of the public half of RELEASE_SIGNING_SSH_PRIVATE_KEY.
       # The job stops if the secret holds any other key.
@@ -107,3 +111,38 @@ jobs:
             --title "${{ steps.version.outputs.tag }}" \
             --notes-file release-notes.md \
             --verify-tag
+
+  publish:
+    name: Publish to the registries
+    needs: release
+    # Only for a version that was just tagged, never for one that already existed
+    if: needs.release.outputs.created == 'true'
+    runs-on: ubuntu-latest
+    # Holds the job until a reviewer approves it, and is named in the
+    # Marketplace trusted publishing policy
+    environment: publish
+    permissions:
+      contents: read
+      # Lets vsce prove to the Marketplace which repository and workflow this is
+      id-token: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download the package from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*.vsix'
+
+      # --skip-duplicate makes re-running a failed job safe: a registry that
+      # already has this version is left alone.
+      - name: Publish to the Visual Studio Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "alex-linter-continued-$VERSION.vsix" --skip-duplicate
+
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1.4.0 publish "alex-linter-continued-$VERSION.vsix" --skip-duplicate
