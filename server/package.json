@@ -4,9 +4,6 @@
     "version": "1.0.0",
     "author": "tlahmann",
     "license": "MIT",
-    "engines": {
-        "node": "*"
-    },
     "scripts": {},
     "dependencies": {
         "alex": "^9.1",

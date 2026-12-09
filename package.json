@@ -28,7 +28,8 @@
         "theme": "light"
     },
     "engines": {
-        "vscode": "^1.47.0"
+        "node": ">=22",
+        "vscode": "^1.52.0"
     },
     "activationEvents": [
         "onLanguage:plaintext",
