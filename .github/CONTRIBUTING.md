@@ -71,3 +71,10 @@ assuming a reader's abilities, and see [ACCESSIBILITY.md](../ACCESSIBILITY.md).
 The project continues work by Shinnosuke Watanabe and Tobias Lahmann, and
 their history stays in the repository. Contributors are credited in the
 changelog and the release notes.
+
+## Releasing
+
+Releases are cut by the maintainer.
+Change `version` in `package.json` and move the `[Unreleased]` entries in `CHANGELOG.md` under a new `## [x.y.z] - date` heading, in one pull request, and run `npm run release:check` first.
+When that merges to `main`, the Release workflow makes a signed tag, builds the `.vsix`, and creates the GitHub release with the changelog section as its notes.
+Uploading to the Marketplace and Open VSX is still done by hand.

@@ -101,6 +101,8 @@
         "postinstall": "cd server && npm install && cd ../client && npm install && cd ..",
         "clean": "rimraf client/out && rimraf server/out",
         "test": "npm run test:unit",
+        "release:check": "node scripts/release/check.cjs",
+        "release:notes": "node scripts/release/notes-from-changelog.cjs",
         "test:unit": "tsc -p server && tsc -p client && node --test \"server/test/*.test.js\" \"client/test/*.test.js\""
     },
     "devDependencies": {
