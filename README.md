@@ -85,6 +85,9 @@ from the workspace, so a project that relies on one will differ from the
 command line. The extension also reads `.alexrc.json`, which the command line
 does not.
 
+A small working project is in [`examples/project-config`](examples/project-config):
+an `.alexrc.yaml`, an `.alexignore`, and files to open and see the effect.
+
 ## Future features
 
 * Quick-Fix extension 

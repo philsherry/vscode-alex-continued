@@ -1,0 +1,3 @@
+# Files matching these patterns are not checked. Same syntax as .gitignore.
+drafts/
+*.generated.md

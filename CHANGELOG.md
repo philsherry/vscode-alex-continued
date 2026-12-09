@@ -60,6 +60,8 @@ listed here. Their history is in the git log, and in
   were used by the scripts but never listed as dependencies.
 - Added unit tests for the crash fix, Markdown checking and reading project
   config files, run with `npm run test:unit`.
+- Added `examples/project-config`, a sample project with an `.alexrc.yaml`
+  and an `.alexignore`, checked by a test so it stays accurate.
 - Added continuous integration. It type-checks, lints, tests and builds on
   the oldest supported Node, the current long-term release and the newest
   release.

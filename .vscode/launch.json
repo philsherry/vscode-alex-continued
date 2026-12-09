@@ -10,7 +10,8 @@
             "args": [
                 "--extensionDevelopmentPath=${workspaceRoot}",
                 "${workspaceRoot}/example.txt",
-                "${workspaceRoot}/example.md"
+                "${workspaceRoot}/example.md",
+                "${workspaceRoot}/examples/project-config/notes.md"
             ],
             "outFiles": [
                 "${workspaceRoot}/client/out/**/*.js"
