@@ -4,7 +4,7 @@
 */
 'use strict';
 
-import { AlexOptions, text } from 'alex';
+import { AlexOptions, markdown, text } from 'alex';
 import { TextDocument } from "vscode-languageserver";
 
 export class AlexVSCode {
@@ -44,7 +44,11 @@ export class AlexVSCode {
         }
 
         this._text = textDocument.getText();
-        let messages = text(textDocument.getText(), this._settings).messages;
+        // Markdown goes through alex's markdown mode. It skips code and link
+        // addresses, and understands <!--alex ignore--> comments. Everything
+        // else is checked as plain text.
+        const check = textDocument.languageId === 'markdown' ? markdown : text;
+        let messages = check(this._text, this._settings).messages;
         messages = messages.map((message: any) => ({
             message: this.parseMessage(message.reason),
             // https://github.com/Microsoft/vscode-languageserver-node/blob/v2.6.2/types/src/main.ts#L130-L147

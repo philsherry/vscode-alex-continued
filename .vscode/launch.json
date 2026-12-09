@@ -9,7 +9,8 @@
             "runtimeExecutable": "${execPath}",
             "args": [
                 "--extensionDevelopmentPath=${workspaceRoot}",
-                "${workspaceRoot}/example.txt"
+                "${workspaceRoot}/example.txt",
+                "${workspaceRoot}/example.md"
             ],
             "outFiles": [
                 "${workspaceRoot}/client/out/**/*.js"

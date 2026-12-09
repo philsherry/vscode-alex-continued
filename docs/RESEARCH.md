@@ -140,12 +140,54 @@ We tested alex 9.1.0 with a sentence containing "disabled":
 | `<!--alex ignore invalid-->` first | flagged | not flagged |
 | `<!--alex disable invalid-->` then `<!--alex enable invalid-->` | all flagged | only text after `enable` flagged |
 
-Comment suppression works with `markdown()` and not with `text()`, and
-the extension currently calls `text()` for every file. **Open:** choose
-the alex function by the document's language ID, so Markdown goes through
-`markdown()`. We expect this to also stop code blocks and URLs being
-linted, but we have not checked that, or whether it changes line and
-column positions.
+Comment suppression works with `markdown()` and not with `text()`.
+
+### Why Markdown stopped being checked, and what we did
+
+Before September 2021 the extension chose the alex function by the
+document's language ID: `alex()` (its Markdown mode) for Markdown, and
+`alex.text()` for everything else. On 21 September 2021 Tobias Lahmann's
+commit `b0e49fb`, "remove explicit markdown support", took that choice out,
+along with the `is-md` dependency and the `onLanguage:markdown` and
+`onLanguage:latex` activation events. The message says only that Markdown
+support was "currently intended to be reimplemented in the future".
+
+**The reason is not written down anywhere.** There is no issue, pull
+request or comment about it. What the history does show is that it was one
+of three commits made on the same day, after a large dependency and
+TypeScript update (`1a1b4fc`) that added the `@types/alex` typings. It
+looks like part of tidying the code during that upgrade, not a decision
+that Markdown should not be checked. We cannot be sure.
+
+It was also only a half-removal. The client's document selector in
+`client/src/extension.ts` still says "Register the server for plain text,
+markdown and latex documents", so the server was still offered Markdown
+files, but the extension was only woken up by a plain text file. Someone
+who opened only Markdown files, and had no plain text file open, got no
+checking at all. That may explain some of the "linter does not run"
+reports on the parent repositories, such as
+[tlahmann/vscode-alex#2](https://github.com/tlahmann/vscode-alex/issues/2).
+We have not confirmed that.
+
+Markdown is where much of the writing this extension exists for happens,
+so we put it back. On a test document, checking the same text in each
+mode with alex 9.1.1 gave:
+
+| | `text()` | `markdown()` |
+|---|---|---|
+| Findings | 7 | 2 |
+| Words in fenced code | flagged | skipped |
+| Words in inline code | flagged | skipped |
+| Words in a link address | flagged | skipped |
+| `<!--alex ignore invalid-->` before a paragraph | flagged | not flagged |
+
+The two findings left in Markdown mode were ordinary prose. Fenced code,
+inline code and link addresses no longer produce noise, and suppression
+comments work. Unit tests cover all of this, and a further test checks
+that the manifest activates the extension for every language the client
+registers, so the two cannot drift apart again.
+
+LaTeX has no alex mode of its own, so it is still checked as plain text.
 
 ### Is alex itself still maintained?
 
