@@ -19,7 +19,7 @@ body:
     id: file-type
     attributes:
       label: File type, if this is about one
-      description: "For example Markdown, LaTeX or HTML. Use the name shown in the status bar."
+      description: "For example Markdown, LaTeX, or HTML. Use the name shown in the status bar."
     validations:
       required: false
   - type: textarea
@@ -32,6 +32,6 @@ body:
     id: alternatives
     attributes:
       label: What have you tried instead?
-      description: Workarounds, other tools or settings.
+      description: Workarounds, other tools, or settings.
     validations:
       required: false

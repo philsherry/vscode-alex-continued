@@ -1,14 +1,28 @@
 # Changelog
 
-All notable changes to this extension are listed here. The format follows
+This file lists all notable changes to this extension. It follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [semantic versioning](https://semver.org/).
 
-Versions up to 0.6.6 were released by the original authors, and are not
-listed here. Their history is in the git log, and in
+The original authors released versions up to 0.6.6, so this file does not
+list them. You can find their history in the git log, and in
 [tlahmann/vscode-alex](https://github.com/tlahmann/vscode-alex).
 
 ## [Unreleased]
+
+## [0.7.0] - 2026-12-10
+
+### Added
+
+- Comments that silence a rule in part of a Markdown file, with a required reason. A comment that does nothing is reported, and says why.
+
+### Changed
+
+- **Breaking:** alex's `ignore`, `disable`, and `enable` comments no longer silence anything. Replace them with `<!--alex ignore: rule -- why-->` and `<!--alex resume: rule-->`. Each old comment is reported where it is.
+- Findings and quick fixes put words in quotation marks rather than backticks, which a screen reader may read aloud.
+- Each finding ends with a full stop, so VoiceOver pauses before the line and column numbers.
+- The command is listed as "Alex Linter (Continued)" in the Command Palette, so you can tell it from the original's.
+- The README lists what is new since the original, and points to Gender Decoder (Continued).
 
 ## [0.6.8] - 2026-12-09
 

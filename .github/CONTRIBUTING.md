@@ -54,7 +54,7 @@ replaces the built server, so `F5` builds again before it launches.
   message: `type: lowercase description`, 72 characters or fewer, no full
   stop. Types: `feat`, `fix`, `docs`, `test`, `build`, `ci`, `refactor`,
   `chore`.
-- **Checks must pass.** CI type checks, lints, runs the unit tests and
+- **Checks must pass.** CI type checks, lints, runs the unit tests, and
   builds the bundles on the supported Node versions.
 - **Lint and formatting:** *coming.* A formatter and a tighter lint set
   are planned for stage 1b, and will be enforced in CI.
@@ -62,7 +62,7 @@ replaces the built server, so `F5` builds again before it launches.
 
 ## Language and tone
 
-This extension is about language, so wording in the docs, messages and
+This extension is about language, so wording in the docs, messages, and
 tests matters. Describe people as they describe themselves, avoid
 assuming a reader's abilities, and see [ACCESSIBILITY.md](../ACCESSIBILITY.md).
 

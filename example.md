@@ -11,21 +11,21 @@ storytelling.
 ## Skipped: code and link addresses
 
 Inline code such as `master` and a link such as
-[the guide](https://example.com/handicapped-guide) are not checked, and
-neither is a fenced block:
+[the guide](https://example.com/handicapped-guide) pass unchecked, and
+so does a fenced block:
 
 ```js
 const master = handicapped;
 ```
 
-## Silenced: one paragraph at a time
+## Silenced: with a reason
 
-Without a comment, the extension flags this paragraph: disabled people
-wrote this chapter.
+Without a comment, the extension flags this paragraph: I miss my motherland.
 
-<!--alex ignore invalid-->
-With a comment before it, this one is not: disabled people wrote this
-chapter, and the word is right here.
+<!--alex ignore: fatherland-motherland -- the name of a novel-->
 
-The comment covers the paragraph after it and no more, so the extension
-flags this one again: disabled people wrote this chapter.
+Between the comments it does not: Motherland is the title of the novel.
+
+<!--alex resume: fatherland-motherland-->
+
+After them, checking carries on, so it flags this: I miss my motherland.

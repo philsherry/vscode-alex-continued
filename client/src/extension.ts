@@ -46,7 +46,7 @@ export function activate(context: ExtensionContext) {
     };
     // Options to control the language client
     const clientOptions: LanguageClientOptions = {
-        // Register the server for plain text, markdown and latex documents
+        // Register the server for plain text, markdown, and latex documents
         documentSelector: [
             { scheme: 'file', language: 'plaintext' },
             { scheme: 'file', language: 'markdown' },

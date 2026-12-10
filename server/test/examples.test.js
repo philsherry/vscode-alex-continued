@@ -12,6 +12,7 @@ const { TextDocument } = require('vscode-languageserver-textdocument');
 
 const { executeLinter } = require('../out/linter');
 const { fakeDocManager } = require('./fakeDocManager');
+const { AlexVSCode } = require('../out/alexVSCode');
 
 const EXAMPLE = path.join(__dirname, '..', '..', 'examples', 'project-config');
 
@@ -23,7 +24,7 @@ async function lint(relative) {
 	// changes the result.
 	docManager.getDocumentSettings = () => Promise.resolve({ profanitySureness: 'unlikely' });
 	await executeLinter(document, docManager);
-	return (docManager.calls.diagnostics || []).map((d) => (d.message.match(/`([^`]+)`/) || [])[1]);
+	return (docManager.calls.diagnostics || []).map((d) => (d.message.match(/"([^"]+)"/) || [])[1]);
 }
 
 test('project-config/notes.md: the allowed rule is quiet and others still flag', async () => {
@@ -34,4 +35,18 @@ test('project-config/notes.md: the allowed rule is quiet and others still flag',
 
 test('project-config/drafts/scratch.md: .alexignore silences the file', async () => {
 	assert.deepEqual(await lint('drafts/scratch.md'), []);
+});
+
+test('example.md: the comments work, and only silence what is between them', async () => {
+	const file = path.join(__dirname, '..', '..', 'example.md');
+	const source = fs.readFileSync(file, 'utf8');
+	const linter = new AlexVSCode({});
+	await linter.run({ languageId: 'markdown', getText: () => source });
+	const rules = linter.messages.map((m) => m.ruleId);
+	assert.ok(!rules.includes('ignore-comment'), 'no comment in the example is broken');
+	// Flagged: the first paragraph, and before and after the comments
+	const flagged = linter.messages.filter((m) => m.ruleId === 'fatherland-motherland')
+		.map((m) => source.split('\n')[m.range.start.line]);
+	assert.equal(flagged.length, 3);
+	assert.ok(!flagged.some((line) => line.startsWith('Between the comments')));
 });

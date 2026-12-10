@@ -17,7 +17,7 @@ for where it came from.
 
 I write a lot about accessibility, and so about disabled people. Alex
 flags "disabled" as possibly insensitive, which is a hard thing to live
-with in a book about disability. Writing about disability, language or harm
+with in a book about disability. Writing about disability, language, or harm
 often has to use, or quote, the very words alex flags. That is where
 most of the wishlist comes from: config files so a project can say what it
 allows, a way to suppress a single instance, and diagnostics that name the
@@ -49,7 +49,7 @@ do not change what alex considers insensitive. We make it easier to say
   is true. The next one does not start before then.
 - **Small pull requests, squash-merged.** One change is one commit on
   `main`.
-- **Everyone meets the same standard.** Type checks, lint, formatting and
+- **Everyone meets the same standard.** Type checks, lint, formatting, and
   tests run in continuous integration on every pull request, and must pass
   to merge. See [stage 1b](#stage-1b-ground-rules-for-contributors).
 - **One release per piece of user-visible work.** Stage 1 is a release.
@@ -59,9 +59,10 @@ do not change what alex considers insensitive. We make it easier to say
 
 ### Releases
 
-- Versions follow [semantic versioning](https://semver.org/). While the
-  version is below 1.0, a new feature is a minor version and a fix is a
-  patch.
+- Versions follow [semantic versioning](https://semver.org/).
+- Below 1.0.0, a breaking change or a new feature is a new minor version, and a fix is a patch. A breaking change is marked **Breaking** in `CHANGELOG.md`, with what to do about it.
+- 1.0.0 is a deliberate step, not an automatic one. We take it when the things people depend on (comment syntax, setting names, and command IDs) are settled, new features have had real use, and we are willing to keep them.
+- From 1.0.0, a breaking change is a new major version, a new feature is a minor version, and a fix is a patch.
 - Changes are listed in `CHANGELOG.md`, with a heading for each release.
 - Each release is a git tag, such as `v0.6.7`.
 - To start with, the owner publishes by hand using `vsce` and `ovsx`.
@@ -94,7 +95,7 @@ for new versions automatically and find out when something breaks.
   after that we keep to that rule. Newer VS Code releases need nothing
   from us, as the engine is a lower bound.
 - **New versions arrive without us:** continuous integration builds and
-  tests on the oldest supported Node, the current long-term release and
+  tests on the oldest supported Node, the current long-term release, and
   the newest release, and a weekly scheduled run uses the newest one so a
   breakage is spotted before a user reports it. Nobody has to edit a
   version list for a new Node to be supported.
@@ -124,7 +125,7 @@ The plan, **Proposed**:
 - **Stage 1 keeps webpack.** We declare the tools it already uses, and
   that is what gets the crash fix out.
 - **Stage 3 replaces it with esbuild.** One dependency replaces five
-  (`webpack`, `webpack-cli`, `ts-loader`, `merge-options` and `rimraf`).
+  (`webpack`, `webpack-cli`, `ts-loader`, `merge-options`, and `rimraf`).
   The config is a short script that bundles the client and the server as
   two entry points, with `vscode` marked external. It is much faster, and
   it bundles ESM-only packages, which matters if we ever move to alex 11.
@@ -157,7 +158,7 @@ Because the extension ID changes, the README will tell people to uninstall
 the original first.
 
 **Done when:** all four are decided and written down. Done. Applying
-them to `package.json`, the README and the changelog is the first
+them to `package.json`, the README, and the changelog is the first
 Stage 1 item still open.
 
 ## Stage 1: release the crash fix
@@ -169,7 +170,7 @@ it.
 - [x] Guard against a missing document in `executeLinter` and
       `applyTextDocumentEditOnWorkspace` (already on `main`).
 - [x] Make the build work from a fresh checkout. It uses `webpack`,
-      `ts-loader`, `merge-options` and `rimraf`, which no `package.json`
+      `ts-loader`, `merge-options`, and `rimraf`, which no `package.json`
       declares. In stage 1 we only declare them. Replacing them comes in
       stage 3 (see [Build tooling](#build-tooling)).
 - [x] Add a regression test for the crash, and check it fails without the
@@ -188,16 +189,16 @@ it.
       plain text files, although it registered for Markdown and LaTeX as
       well, and it never used alex's Markdown mode. It now activates for
       all three, and checks Markdown with `markdown()`, which skips code
-      and link addresses and honours `<!--alex ignore-->` comments. See
+      and link addresses and honoured `<!--alex ignore-->` comments until 0.7.0. See
       [Why Markdown stopped being checked](RESEARCH.md#why-markdown-stopped-being-checked-and-what-we-did).
       This goes into the first release because Markdown is where much of
       the writing happens.
-- [x] Add continuous integration that type-checks, lints, tests and
-      builds on the oldest supported Node, the current long-term release
+- [x] Add continuous integration that type-checks, lints, tests, and
+      builds on the oldest supported Node, the current long-term release,
       and the newest release, with a weekly run so a new Node release that
       breaks things is noticed. Only the oldest version is a number.
-- [x] Update `package.json`, README and changelog to the new name,
-      publisher and repository (after stage 0).
+- [x] Update `package.json`, README, and changelog to the new name,
+      publisher, and repository (after stage 0).
 - [x] Package only what the extension needs. A whitelist `.vscodeignore`
       takes the package from 2,115 files to 10, and a `vscode:prepublish`
       script builds the bundles first so stale output cannot ship.
@@ -270,7 +271,7 @@ one before it:
 3. **ESLint 7 to 10 and typescript-eslint 4 to 8, with an
    `eslint.config.js`** (the "flat" format) in place of `.eslintrc.js`.
    That skips two major versions, so it follows ESLint's migration guides
-   for 8, 9 and 10. ESLint 10 needs Node `^20.19`, `^22.13` or `>=24`, and
+   for 8, 9, and 10. ESLint 10 needs Node `^20.19`, `^22.13` or `>=24`, and
    our floor is `>=22`. **Open:** raise the floor to `>=22.13`, which
    writes a minor version into `engines`, or accept that 22.0 to 22.12
    cannot run the linter.
@@ -279,11 +280,11 @@ Each step is its own pull request, and the checks must pass after each.
 The rules below build on a current ESLint and are not started before it.
 
 - [ ] **A formatter** so layout is never a review comment. The suggestion
-      is Prettier, which covers TypeScript, JavaScript, JSON, Markdown and
+      is Prettier, which covers TypeScript, JavaScript, JSON, Markdown, and
       YAML. **Open:** tabs or spaces, and the width. Spaces at 4 keeps the
       diff smallest. Tabs let each reader choose their own width, which is
       an accessibility argument as well as a preference.
-- [ ] **`.editorconfig`**, so editors agree on indent, line endings and
+- [ ] **`.editorconfig`**, so editors agree on indent, line endings, and
       trailing whitespace before the formatter runs.
 - [ ] **A tighter ESLint set.** Keep the recommended rules, lint the
       tests and config files too, and review each rule that is switched off
@@ -349,7 +350,7 @@ the editor, tested against real project config.
 ### 2c: suppression comments and languages
 
 - [x] Check Markdown with alex's `markdown()` function, so
-      `<!--alex ignore invalid-->` works. Done in stage 1.
+      alex's comments are read. Done in stage 1, and replaced by `ignore:` and `resume:` in 0.7.0.
 - [ ] Add a setting for which languages are checked.
 - [ ] Look into the reports we could not reproduce and either fix them or
       ask the reporters for more detail.
@@ -372,7 +373,7 @@ Each of these is a separate pull request.
       `tsc --noEmit` as a separate step, and `fs.rm` instead of `rimraf`.
       Try it on its own branch first and check the packaged extension
       still works.
-- [x] TypeScript, `@types/node`, ESLint and typescript-eslint, moved to
+- [x] TypeScript, `@types/node`, ESLint, and typescript-eslint, moved to
       [stage 1b](#stage-1b-ground-rules-for-contributors) because the lint
       rules depend on them.
 - [ ] Raise the VS Code engine, and update the language server libraries.
@@ -390,7 +391,9 @@ pass on current tools, and the behaviour from stage 2 is unchanged.
 
 - [ ] Get the end-to-end script working.
 - [ ] Publish from CI, if the registries support it, instead of by hand.
-- [ ] A short contributing guide.
+- [ ] Quick fixes that change every occurrence, in one file or all of them.
+- [ ] Quick fixes that ignore one finding, or all of them.
+- [x] A short contributing guide.
 - [ ] Send the crash fix and other relevant changes upstream to
       `tlahmann/vscode-alex` and `get-alex/alex` as pull requests, in case
       they are useful to the original projects.

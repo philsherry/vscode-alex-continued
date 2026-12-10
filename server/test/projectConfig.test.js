@@ -44,7 +44,7 @@ async function lint(files, settings = { profanitySureness: 'maybe' }, text = TEX
 	return {
 		calls: docManager.calls,
 		count: (docManager.calls.diagnostics || []).length,
-		words: (docManager.calls.diagnostics || []).map((d) => (d.message.match(/`([^`]+)`/) || [])[1]),
+		words: (docManager.calls.diagnostics || []).map((d) => (d.message.match(/"([^"]+)"/) || [])[1]),
 	};
 }
 

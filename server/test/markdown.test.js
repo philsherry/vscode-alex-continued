@@ -18,8 +18,9 @@ const SAMPLE = [
 	'',
 	'See [the guide](https://example.com/handicapped-guide) and `handicapped` inline.',
 	'',
-	'<!--alex ignore invalid-->',
+	'<!--alex ignore: invalid -- it is the point of the sample-->',
 	'This disabled person is not flagged.',
+	'<!--alex resume: invalid-->',
 	'',
 	'This disabled person is flagged.',
 	'',
@@ -32,13 +33,13 @@ async function check(languageId) {
 	return linter.messages.map((m) => m.range.start.line + 1);
 }
 
-test('markdown skips code, link addresses and ignored paragraphs', async () => {
-	assert.deepEqual(await check('markdown'), [3, 14]);
+test('markdown skips code, link addresses and silenced words', async () => {
+	assert.deepEqual(await check('markdown'), [3, 15]);
 });
 
 test('plain text checks everything, including code and link addresses', async () => {
 	const lines = await check('plaintext');
-	for (const expected of [3, 6, 9, 12, 14]) {
+	for (const expected of [3, 6, 9, 12, 15]) {
 		assert.ok(lines.includes(expected), `line ${expected} flagged in plain text`);
 	}
 });
