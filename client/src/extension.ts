@@ -6,6 +6,7 @@ import {
     ServerOptions,
     TransportKind
 } from 'vscode-languageclient/node';
+import { reasonProblem } from './reason';
 import { CONFLICT_MESSAGE, ORIGINAL_EXTENSION_ID, isOriginalInstalled } from './conflict';
 
 // The language client creates the diagnostic collection with this name. The
@@ -65,6 +66,21 @@ export function activate(context: ExtensionContext) {
         'Alex Linter',
         serverOptions,
         clientOptions
+    );
+
+    // The ignore quick fixes run this: ask why, then let the server write the comments
+    context.subscriptions.push(
+        commands.registerCommand('alex-linter.ignore', async (...target: unknown[]) => {
+            const reason = await window.showInputBox({
+                title: `Ignore "${target[3]}"`,
+                prompt: 'Why ignore this?',
+                ignoreFocusOut: true,
+                validateInput: reasonProblem
+            });
+            if (reason !== undefined) {
+                await commands.executeCommand('alex-linter.insertIgnore', ...target, reason);
+            }
+        })
     );
 
     // Start the client. This will also launch the server

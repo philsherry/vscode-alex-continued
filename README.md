@@ -9,7 +9,7 @@ A [Visual Studio Code](https://code.visualstudio.com/) extension to find unequal
 ## What's new since the original
 
 - A project can choose what alex flags, with `.alexrc` and `.alexignore` files.
-- The extension skips Markdown code and link addresses, and you can silence a finding with a comment that gives a reason.
+- The extension skips Markdown code and link addresses, and you can silence a finding with a comment that gives a reason, which a quick fix can write for you.
 - The extension checks Markdown and LaTeX files again, and closing a file no longer crashes the checker.
 - Each finding shows alex's rule ID, so you know what to put in an `allow` list.
 - It warns you if the original is still installed, or if it skips a JavaScript config.
@@ -77,6 +77,8 @@ Motherland is the title of the novel.
 - The comments name rule IDs, which are not always the word itself: alex reports "motherland" under `fatherland-motherland`. To name more than one, separate them with spaces or commas.
 - A comment with no reason, no rule ID, or no matching `resume:` silences nothing, and the extension reports it on its line.
 - These comments only work in Markdown files. The `alex` command line doesn't know them, so it still reports what they silence.
+
+A quick fix can write the comments for you. Open the quick fixes on a finding (<kbd>Ctrl</kbd>+<kbd>.</kbd>, or <kbd>Cmd</kbd>+<kbd>.</kbd> on macOS), choose **Ignore … here** for the paragraph, list, or table, or **Ignore … in this file**, and type why. <kbd>Esc</kbd> changes nothing. The extension doesn't offer a quick fix where the new comments would overlap a pair for the same rule.
 
 **Upgrading from 0.6:** alex's own `ignore`, `disable`, and `enable` comments no longer silence anything. The extension reports each one, so you can find and replace them. [ACCESSIBILITY.md](ACCESSIBILITY.md#the-comments-that-silence-a-finding) says why.
 

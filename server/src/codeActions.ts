@@ -5,9 +5,11 @@ import {
     TextDocument,
     Diagnostic,
     NotificationType,
+    TextEdit,
 } from 'vscode-languageserver';
 import { DocumentManager } from './DocumentManager';
 import { applyTextDocumentEditOnWorkspace } from './clientUtils';
+import { ignoreEdits, Scope } from './ignoreEdit';
 
 export function quickFixLabel(replacement: string): string {
     return `Change to "${ replacement }"`;
@@ -82,6 +84,62 @@ function createQuickFixCodeActions(diagnostic: Diagnostic, quickFix: any, textDo
     codeActions.push(quickFixAction);
 
     return codeActions;
+}
+
+// Offer to silence each alex finding. The client asks why first, so the
+// action runs a client command rather than editing the file itself.
+export function provideIgnoreCodeActions(textDocument: TextDocument, diagnostics: Diagnostic[]): CodeAction[] {
+    if (textDocument.languageId !== 'markdown') {
+        return [];
+    }
+    const text = textDocument.getText();
+    const lines = text.split(/\r?\n/);
+    const offered = new Set<string>();
+    const codeActions: CodeAction[] = [];
+    for (const diagnostic of diagnostics) {
+        const name = String(diagnostic.code);
+        const line = diagnostic.range.start.line;
+        if (diagnostic.source !== 'alexLinter' || name === 'ignore-comment' || offered.has(`${name}@${line}`)) {
+            continue;
+        }
+        offered.add(`${name}@${line}`);
+        const scopes: [Scope, string][] = [['here', 'here'], ['file', 'in this file']];
+        for (const [scope, where] of scopes) {
+            // A stand-in reason, to see whether the comments would work at all
+            if (!ignoreEdits(text, line, name, 'reason', scope)) {
+                continue;
+            }
+            const title = `Ignore "${name}" ${where}…`;
+            codeActions.push({
+                title,
+                kind: CodeActionKind.QuickFix,
+                diagnostics: [diagnostic],
+                command: { title, command: 'alex-linter.ignore', arguments: [textDocument.uri, line, lines[line], name, scope] },
+            });
+        }
+    }
+    return codeActions;
+}
+
+// Write the two comments. The finding may have moved while the reason was
+// typed, so look for its line again.
+export async function applyIgnore(args: [string, number, string, string, Scope, string], docManager: DocumentManager) {
+    const [uri, line, lineText, name, scope, reason] = args;
+    const textDocument: TextDocument = docManager.getUpToDateTextDocument(docManager.getDocumentFromUri(uri));
+    if (!textDocument || !reason?.trim() || reason.includes('-->')) {
+        return;
+    }
+    const text = textDocument.getText();
+    const lines = text.split(/\r?\n/);
+    const matches = lines.reduce<number[]>((found, l, i) => l === lineText ? [...found, i] : found, []);
+    const target = lines[line] === lineText ? line : matches.length === 1 ? matches[0] : undefined;
+    const insertions = target !== undefined && ignoreEdits(text, target, name, reason, scope);
+    if (!insertions) {
+        return;
+    }
+    const edits = insertions.map(({ newText, ...position }) => TextEdit.insert(position, newText));
+    await docManager.connection.workspace.applyEdit({ documentChanges: [{ textDocument: { uri, version: textDocument.version }, edits }] });
+    await docManager.validateTextDocument(textDocument, { force: true });
 }
 
 // Apply quick fixes
