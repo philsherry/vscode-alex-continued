@@ -9,6 +9,10 @@ import {
 import { DocumentManager } from './DocumentManager';
 import { applyTextDocumentEditOnWorkspace } from './clientUtils';
 
+export function quickFixLabel(replacement: string): string {
+    return `Change to "${ replacement }"`;
+}
+
 // Quick fixes are stored per finding. The rule ID alone is not enough, since
 // one rule can fire many times in a document, and two rules can share an ID
 // and a position (alex reports `addict` as both equality and profanity), so

@@ -1,8 +1,8 @@
 {
     "name": "alex-linter-continued",
-    "version": "0.6.8",
+    "version": "0.7.0",
     "displayName": "Alex Linter (Continued)",
-    "description": "Find gender favouring, race related, religion inconsiderate or other unequal phrasing",
+    "description": "Find gender favouring, race related, religion inconsiderate, or other unequal phrasing",
     "publisher": "philsherry",
     "contributors": [
         {
@@ -87,7 +87,8 @@
         "commands": [
             {
                 "command": "alex-linter.lint",
-                "title": "Alex Linter: Check for insensitive, inconsiderate writing"
+                "category": "Alex Linter (Continued)",
+                "title": "Check for insensitive, inconsiderate writing"
             }
         ]
     },

@@ -6,6 +6,7 @@
 
 import { AlexOptions, markdown, text } from 'alex';
 import { TextDocument } from "vscode-languageserver";
+import { parseSuppressions } from './suppressions';
 
 export class AlexVSCode {
     private _text: string = '';
@@ -50,10 +51,25 @@ export class AlexVSCode {
 
         this._text = textDocument.getText();
         // Markdown goes through alex's markdown mode. It skips code and link
-        // addresses, and understands <!--alex ignore--> comments. Everything
-        // else is checked as plain text.
-        const check = textDocument.languageId === 'markdown' ? markdown : text;
-        let messages = check(this._text, this._settings).messages;
+        // addresses. Everything else is checked as plain text. The comments
+        // that silence findings are Markdown's, and are handled here.
+        const isMarkdown = textDocument.languageId === 'markdown';
+        const check = isMarkdown ? markdown : text;
+        const { source, silenced, problems } = isMarkdown
+            ? parseSuppressions(this._text, 'alex')
+            : { source: this._text, silenced: [], problems: [] };
+        const lineStarts = [0];
+        for (let i = this._text.indexOf('\n'); i >= 0; i = this._text.indexOf('\n', i + 1)) {
+            lineStarts.push(i + 1);
+        }
+        const positionAt = (offset: number) => {
+            let line = lineStarts.length - 1;
+            while (lineStarts[line] > offset) {
+                line--;
+            }
+            return { line, character: offset - lineStarts[line] };
+        };
+        let messages: any[] = check(source, this._settings).messages;
         messages = messages.map((message: any) => ({
             message: this.parseMessage(message.reason),
             // The rule ID is what goes in an `allow` list, such as `invalid`
@@ -72,6 +88,19 @@ export class AlexVSCode {
             },
             resolved: false
         })) as any[];
+        messages = messages.filter((message: any) => {
+            const offset = lineStarts[message.range.start.line] + message.range.start.character;
+            return !silenced.some((s) => s.name === message.ruleId && offset >= s.start && offset < s.end);
+        });
+        messages.push(...problems.map((problem) => ({
+            message: { result: problem.message, replace: [] },
+            ruleId: 'ignore-comment',
+            severity: 2,
+            range: { start: positionAt(problem.start), end: positionAt(problem.end) },
+            resolved: false
+        })));
+        messages.sort((a, b) => a.range.start.line - b.range.start.line
+            || a.range.start.character - b.range.start.character);
         // todo fix type
         this.messages = messages;
         return Promise.resolve([]);
@@ -80,7 +109,10 @@ export class AlexVSCode {
     private parseMessage(message: string): { result: string, replace: string[] } {
         const results = message?.split(', use');
         const replace = this.getOdd(results?.[1]?.split('`'));
-        return { result: results?.[0], replace };
+        // alex marks words with backticks, which a screen reader may read out.
+        // The full stop makes VoiceOver pause before the line and column.
+        const result = results?.[0]?.replace(/`([^`]*)`/g, '"$1"').replace(/([^.!?])$/, '$1.');
+        return { result, replace };
     }
 
     /**

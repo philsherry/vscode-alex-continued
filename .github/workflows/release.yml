@@ -5,6 +5,9 @@ name: Release
 # package, and create the GitHub release from the changelog. A second job then
 # publishes that same package to the Visual Studio Marketplace and Open VSX. It
 # waits for approval, because the `publish` environment requires a reviewer.
+#
+# This file is the same in every extension. The package name comes from
+# package.json, so change the master copy and all of them together.
 on:
   workflow_dispatch:
   push:
@@ -24,6 +27,7 @@ jobs:
     outputs:
       created: ${{ steps.tag_check.outputs.exists == 'false' }}
       version: ${{ steps.version.outputs.version }}
+      package: ${{ steps.version.outputs.package }}
     env:
       # The fingerprint of the public half of RELEASE_SIGNING_SSH_PRIVATE_KEY.
       # The job stops if the secret holds any other key.
@@ -43,8 +47,12 @@ jobs:
         id: version
         run: |
           version="$(node -p "require('./package.json').version")"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          package="$(node -p "require('./package.json').name")"
+          {
+            echo "version=$version"
+            echo "package=$package"
+            echo "tag=v$version"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Skip if the tag already exists
         id: tag_check
@@ -63,8 +71,9 @@ jobs:
       - name: Build the package
         if: steps.tag_check.outputs.exists == 'false'
         run: |
-          npm ci
-          npx --yes @vscode/vsce@4.1.1 package --out "alex-linter-continued-${{ steps.version.outputs.version }}.vsix"
+          # An extension with no dependencies has no lockfile to install from
+          if [ -f package-lock.json ]; then npm ci; fi
+          npx --yes @vscode/vsce@4.1.1 package --out "${{ steps.version.outputs.package }}-${{ steps.version.outputs.version }}.vsix"
 
       - name: Create and push the signed tag
         if: steps.tag_check.outputs.exists == 'false'
@@ -107,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ steps.version.outputs.tag }}" \
-            "alex-linter-continued-${{ steps.version.outputs.version }}.vsix" \
+            "${{ steps.version.outputs.package }}-${{ steps.version.outputs.version }}.vsix" \
             --title "${{ steps.version.outputs.tag }}" \
             --notes-file release-notes.md \
             --verify-tag
@@ -127,6 +136,7 @@ jobs:
       id-token: write
     env:
       VERSION: ${{ needs.release.outputs.version }}
+      PACKAGE: ${{ needs.release.outputs.package }}
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
@@ -140,9 +150,9 @@ jobs:
       # --skip-duplicate makes re-running a failed job safe: a registry that
       # already has this version is left alone.
       - name: Publish to the Visual Studio Marketplace
-        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "alex-linter-continued-$VERSION.vsix" --skip-duplicate
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$PACKAGE-$VERSION.vsix" --skip-duplicate
 
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx --yes ovsx@1.4.0 publish "alex-linter-continued-$VERSION.vsix" --skip-duplicate
+        run: npx --yes ovsx@1.4.0 publish "$PACKAGE-$VERSION.vsix" --skip-duplicate

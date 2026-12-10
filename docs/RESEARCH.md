@@ -17,7 +17,7 @@ The language server in `tlahmann.alex-linter` 0.6.6 crashed with
 `TypeError: Cannot read properties of undefined (reading 'getText')`.
 
 `getUpToDateTextDocument` returns `this.documents.get(uri)`, which is
-`undefined` when a file has been closed, renamed or deleted while its
+`undefined` when a file has been closed, renamed, or deleted while its
 lint was still queued. `executeLinter` then called `getText()` on it.
 This showed up when moving and creating Markdown files quickly.
 
@@ -28,7 +28,7 @@ it yet.
 
 ### Why continue it, not wait for a fix
 
-We looked for an upstream fix, existing issues and pull requests before
+We looked for an upstream fix, existing issues, and pull requests before
 patching:
 
 - The last commit to `tlahmann/vscode-alex` was on 21 September 2021,
@@ -126,7 +126,7 @@ hover (a small change), and possibly offer a quick fix that adds an
 
 ### An allow list is too blunt for some writing
 
-Writing about disability, language or harm often has to quote the very
+Writing about disability, language, or harm often has to quote the very
 terms alex flags, for example as examples of what not to say. A
 rule-level `allow` silences them everywhere, including where the text
 uses them badly. That is why per-instance suppression matters.
@@ -153,7 +153,7 @@ along with the `is-md` dependency and the `onLanguage:markdown` and
 support was "currently intended to be reimplemented in the future".
 
 **The reason is not written down anywhere.** There is no issue, pull
-request or comment about it. What the history does show is that it was one
+request, or comment about it. What the history does show is that it was one
 of three commits made on the same day, after a large dependency and
 TypeScript update (`1a1b4fc`) that added the `@types/alex` typings. It
 looks like part of tidying the code during that upgrade, not a decision
@@ -161,7 +161,7 @@ that Markdown should not be checked. We cannot be sure.
 
 It was also only a half-removal. The client's document selector in
 `client/src/extension.ts` still says "Register the server for plain text,
-markdown and latex documents", so the server was still offered Markdown
+markdown, and latex documents", so the server was still offered Markdown
 files, but the extension was only woken up by a plain text file. Someone
 who opened only Markdown files, and had no plain text file open, got no
 checking at all. That may explain some of the "linter does not run"
@@ -182,7 +182,7 @@ mode with alex 9.1.1 gave:
 | `<!--alex ignore invalid-->` before a paragraph | flagged | not flagged |
 
 The two findings left in Markdown mode were ordinary prose. Fenced code,
-inline code and link addresses no longer produce noise, and suppression
+inline code, and link addresses no longer produce noise, and suppression
 comments work. Unit tests cover all of this, and a further test checks
 that the manifest activates the extension for every language the client
 registers, so the two cannot drift apart again.
@@ -195,7 +195,7 @@ Mirroring the command line only makes sense if the command line is a
 stable target, so we checked its history (as of 9 December 2026):
 
 - `get-alex/alex` was created in August 2015, has about 5,100 stars, is
-  MIT-licensed and is not archived.
+  MIT-licensed, and is not archived.
 - Releases: 8.x in 2019 and 2020, 9.x in 2020, 9.1.1 and 10.0.0 on
   20 October 2021, 11.0.0 on 4 November 2022 (which made the package
   ESM-only) and 11.0.1 on 18 August 2023, still the latest. There has been
@@ -279,7 +279,7 @@ Prettier (39 repositories) was `.prettierrc` 28 times, against
 `prettier.config.*` 6 times. ESLint (35) was `.eslintrc.*` 19 times and
 `eslint.config.*` 15 times. Tools with one documented form were used
 consistently: markdownlint and yamllint always as dotted files, and
-commitlint, cspell and vite always as `*.config.*`.
+commitlint, cspell, and vite always as `*.config.*`.
 
 Two readings, neither proven: a tool's own documentation mostly decides
 the form, and where there is a choice, an older `.rc` style sits beside
@@ -366,12 +366,12 @@ Options:
    config path option. It costs almost nothing, though there are already
    four open pull requests, so one may sit unanswered.
 2. **Make the extension independent of the `alex` package.** Depend on
-   `retext-equality`, `retext-profanities` and the `unified` plugins
+   `retext-equality`, `retext-profanities`, and the `unified` plugins
    directly, and own the roughly 100 lines of glue. This gives current
    rules, removes the alex 9 versus 11 question, and gives full control
    over config and suppression. The cost is that the editor could drift
    from `npx alex` in CI. We have not yet checked how closely alex's
-   messages, ranges and config keys could be matched.
+   messages, ranges, and config keys could be matched.
 3. **Fork the command line** as a separate package under a new name. This
    would let it read the new config names and take a config path, so the
    editor and CI agree. The cost is real: the `alex` name on npm is not
@@ -410,7 +410,7 @@ people's writing and is summarised here, not quoted at length.
 |---|---|---|---|---|
 | [#8](https://github.com/tlahmann/vscode-alex/issues/8) | @miffels | open | Support `.alexrc` / `.alexignore` | Done on a branch. |
 | [#4](https://github.com/tlahmann/vscode-alex/issues/4) | @etaiklein | closed | "Allow configuration" (a link to alex's config docs) | Closed with no reply and no change at the time. The same work as #8 covers it. |
-| [#3](https://github.com/tlahmann/vscode-alex/issues/3) | @etaiklein | open | Run on more file types (YAML, XML, JSON, JS, TS) | Planned. The client registers plain text, Markdown and LaTeX only. |
+| [#3](https://github.com/tlahmann/vscode-alex/issues/3) | @etaiklein | open | Run on more file types (YAML, XML, JSON, JS, TS) | Planned. The client registers plain text, Markdown, and LaTeX only. |
 | [#11](https://github.com/tlahmann/vscode-alex/issues/11) | @kwurst | open | Publish to Open VSX | Planned, after a publisher ID exists. |
 | [#9](https://github.com/tlahmann/vscode-alex/issues/9) | @savage-alex | open | `master` not flagged in the editor, flagged by the CLI | Could not reproduce: see below. |
 | [#10](https://github.com/tlahmann/vscode-alex/issues/10) | @onsamyj | open | Rename the main branch to "prime" | This project's branch is `main`. No action. |
@@ -450,7 +450,7 @@ alexjs.com), both by @coliff, were never merged. The README's `media/screencast.
   and the
   [Open VSX publishing wiki](https://github.com/eclipse/openvsx/wiki/Publishing-Extensions).
   Until it is chosen, `package.json` keeps the original `name`,
-  `publisher` and repository URLs so nothing goes out under the
+  `publisher`, and repository URLs so nothing goes out under the
   original's identity.
 - **Upstream pull request** for the crash fix. Not sent.
 

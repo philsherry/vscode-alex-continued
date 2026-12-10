@@ -1,5 +1,5 @@
 name: Bug report
-description: Something crashed, stopped working or behaved wrongly
+description: Something crashed, stopped working, or behaved wrongly
 labels: ["bug"]
 body:
   - type: markdown
@@ -21,7 +21,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: What you did, in order. Include the file type and when it happens (on save, on typing or by command).
+      description: What you did, in order. Include the file type and when it happens (on save, on typing, or by command).
     validations:
       required: false
   - type: input

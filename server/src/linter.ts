@@ -4,7 +4,7 @@ import * as path from 'path';
 
 import { DocumentManager } from './DocumentManager';
 import { AlexVSCode } from './alexVSCode';
-import { quickFixKey } from './codeActions';
+import { quickFixKey, quickFixLabel } from './codeActions';
 import { loadProjectConfig } from './alexConfig';
 import { Range } from 'vscode';
 import { AlexOptions } from 'alex';
@@ -171,7 +171,7 @@ export function parseLinterResultsIntoDiagnostics(lintResults: any, source: stri
             docQuickFixes[fixKey] = [];
             r.message.replace.forEach((replace, j: number) => {
                 docQuickFixes[fixKey].push({
-                    label: `Change to \`${ replace }\``,
+                    label: quickFixLabel(replace),
                     value: replace,
                     errId: 'err.id-' + j
                 });

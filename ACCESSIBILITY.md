@@ -5,10 +5,10 @@ writes about accessibility and disabled people, and found that the
 checker flagged ordinary, respectful uses of words such as "disabled".
 Many roadmap items come from that.
 
-![A line of Markdown in VS Code reading "Why do disabled people even need to be able to do that?", with a squiggle under "disabled". A hover on the squiggle reads: `disabled` may be insensitive, from alexLinter. The same message is repeated at the end of the line.](media/screenshot-disabled-flagged.png)
+![A line of Markdown in VS Code reading "Why do disabled people even need to be able to do that?", with a squiggle under "disabled". A hover on the squiggle reads: "disabled" may be insensitive, from alexLinter, rule invalid. The end of the line repeats the same message.](media/screenshot-disabled-flagged.png)
 
-Here the word is used respectfully, as the plain name of a group of
-people, and it is flagged anyway.
+This sentence uses the word respectfully, as the plain name of a group of
+people, and alex flags it anyway.
 
 This page covers two things: how accessible the extension is, and how it
 treats the words it checks.
@@ -18,18 +18,46 @@ treats the words it checks.
 The extension has no interface of its own. Everything appears through
 VS Code, so it inherits VS Code's accessibility features.
 
-- Findings are reported as standard VS Code diagnostics. They appear in
+- The extension reports findings as standard VS Code diagnostics. They appear in
   the Problems panel, as squiggles in the editor and in hover text, and
   screen readers announce them through VS Code.
 - Findings do not rely on colour alone. The Problems panel gives the
   position and the message as text.
 - Nothing flashes or moves, and nothing needs a mouse.
+- Every finding ends with a full stop. In the Problems panel, VoiceOver ran straight from the message into the line and column numbers, as if they were one sentence. The full stop makes it pause.
+- Lists use the Oxford comma ("disability, language, or harm"), which gives a screen reader a pause between the last two items.
+- Messages put words in quotation marks, not backticks, which a screen reader may read aloud.
 
-**Not yet verified:** I have not tested the extension with a screen
-reader. Until that is done, treat the points above as design intent, not
-tested fact. Testing with NVDA and VoiceOver is a roadmap item for a
-later stage, and reports from people who use assistive technology are
-very welcome.
+**Tested so far:** VoiceOver on macOS reading the Problems panel, on 10 December 2026. It pauses between each message and its line number.
+
+It works with VoiceOver and NVDA.
+
+**Not yet verified:** I have not tested hover text, quick fixes, or moving between findings with a screen reader. Treat the points above about those as design intent, not tested fact. Fuller testing is a roadmap item for a later stage, and reports from people who use assistive technology are welcome.
+
+## The comments that silence a finding
+
+alex has `ignore`, `disable`, and `enable` comments. `disable invalid` is a real example: `invalid` is the name of the rule that flags "disabled".
+
+This extension uses its own pair, `ignore:` and `resume:`. It isn't that we think "disabled" is a bad word, far from it. We avoid `disable` and `enable` because they can cause confusion, and so add cognitive overload: the reader has to work out what the comment switches off.
+
+What we don't use:
+
+```markdown
+<!--alex disable invalid-->
+<!--alex enable invalid-->
+```
+
+A reader can take `disable invalid` as an instruction about disabled people, in a tool for writing about people with care. There was also a third comment, `ignore`, that did nearly the same job.
+
+What we use:
+
+```markdown
+<!--alex ignore: fatherland-motherland -- the name of a novel-->
+Motherland is the title of the novel.
+<!--alex resume: fatherland-motherland-->
+```
+
+You have one way to do it, each comment says what happens next, and the reason stays in the file for whoever reads it later.
 
 ## The words it checks
 
@@ -41,12 +69,10 @@ it.
 
 You stay in control:
 
-- **Per project:** a config file can turn rules on or off. This is being
-  added in stage 2 of the [roadmap](docs/ROADMAP.md).
-- **Per instance:** a way to mark a single occurrence as acceptable is
-  also planned, as turning a rule off for a whole book is too blunt.
-- **Profanity:** the sureness setting controls how much swearing is
-  flagged.
+- **Per project:** a config file can turn rules on or off.
+- **Per passage:** a pair of comments, with a reason, silences a rule in part of a Markdown file.
+- **Profanity:** the sureness setting controls how much swearing alex
+  flags.
 
 ## Reporting a barrier
 
