@@ -27,7 +27,9 @@ export const StatusNotificationType = new NotificationType<StatusParams>('alexLi
 // Create commands
 const COMMAND_LINT = Command.create('Lint', 'alex-linter.lint');
 const COMMAND_LINT_QUICKFIX = Command.create('Quick fix', 'alex-linter.quickFix');
+const COMMAND_INSERT_IGNORE = Command.create('Ignore', 'alex-linter.insertIgnore');
 export const commands = [
+    COMMAND_INSERT_IGNORE,
     COMMAND_LINT,
     COMMAND_LINT_QUICKFIX
 ];

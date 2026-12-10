@@ -16,7 +16,7 @@ import {
 import { TextDocument, TextEdit } from 'vscode-languageserver-textdocument';
 
 import { commands } from './linter';
-import { provideQuickFixCodeActions } from './codeActions';
+import { provideIgnoreCodeActions, provideQuickFixCodeActions } from './codeActions';
 
 import { DocumentManager } from './DocumentManager';
 // const { performance } = require('perf_hooks');
@@ -133,10 +133,10 @@ connection.onCodeAction(async (codeActionParams: CodeActionParams): Promise<Code
         return [];
     }
     const docQuickFixes: any = docManager.getDocQuickFixes(codeActionParams.textDocument.uri);
-    if (docQuickFixes && Object.keys(docQuickFixes).length > 0) {
-        return provideQuickFixCodeActions(document, codeActionParams, docQuickFixes);
-    }
-    return [];
+    return [
+        ...provideQuickFixCodeActions(document, codeActionParams, docQuickFixes),
+        ...provideIgnoreCodeActions(document, codeActionParams.context.diagnostics)
+    ];
 });
 
 // Notification from client that active window has changed

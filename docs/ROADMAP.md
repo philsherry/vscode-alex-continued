@@ -390,9 +390,9 @@ pass on current tools, and the behaviour from stage 2 is unchanged.
 ## Stage 4: keeping it going
 
 - [ ] Get the end-to-end script working.
-- [ ] Publish from CI, if the registries support it, instead of by hand.
+- [x] Publish from CI, if the registries support it, instead of by hand.
 - [ ] Quick fixes that change every occurrence, in one file or all of them.
-- [ ] Quick fixes that ignore one finding, or all of them.
+- [x] Quick fixes that ignore one finding, or all of them.
 - [x] A short contributing guide.
 - [ ] Send the crash fix and other relevant changes upstream to
       `tlahmann/vscode-alex` and `get-alex/alex` as pull requests, in case

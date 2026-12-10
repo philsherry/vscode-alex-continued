@@ -10,6 +10,12 @@ list them. You can find their history in the git log, and in
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-10
+
+### Added
+
+- Quick fixes that ignore a finding, in one block or in the whole file. They ask why, then write the comments for you. Markdown files only.
+
 ## [0.7.0] - 2026-12-10
 
 ### Added

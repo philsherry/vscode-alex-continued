@@ -1,7 +1,7 @@
 import { TextDocuments, Diagnostic } from 'vscode-languageserver';
 import { TextDocument, DocumentUri, TextEdit } from 'vscode-languageserver-textdocument';
 import { executeLinter } from './linter';
-import { applyQuickFixes } from './codeActions';
+import { applyIgnore, applyQuickFixes } from './codeActions';
 import { AlexOptions } from 'alex';
 
 // Usable settings
@@ -44,6 +44,9 @@ export class DocumentManager {
         else if (params.command === 'alex-linter.quickFix') {
             const [diagnostic, textDocumentUri, value] = params.arguments!;
             await applyQuickFixes(diagnostic, textDocumentUri, value, this);
+        }
+        else if (params.command === 'alex-linter.insertIgnore') {
+            await applyIgnore(params.arguments!, this);
         }
     }
 
