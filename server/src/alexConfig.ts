@@ -54,39 +54,49 @@ function parseConfig(file: string, source: string): Record<string, unknown> {
     return parsed as Record<string, unknown>;
 }
 
+type Found = { options: Record<string, unknown>; configPath?: string; error?: string };
+
+/** The config in this folder's own `.alexrc` file, if it has one. */
+function fromRcFile(dir: string): Found | undefined {
+    for (const name of RC_NAMES) {
+        const file = path.join(dir, name);
+        const source = readIfFile(file);
+        if (source !== undefined) {
+            try {
+                return { options: parseConfig(file, source), configPath: file };
+            } catch (e) {
+                return { options: {}, configPath: file, error: `${ file }: ${ (e as Error).message }` };
+            }
+        }
+    }
+    return undefined;
+}
+
+/** The `alex` field of this folder's `package.json`, if it has one. */
+function fromPackageJson(dir: string): Found | undefined {
+    const file = path.join(dir, 'package.json');
+    const source = readIfFile(file);
+    if (source === undefined) {
+        return undefined;
+    }
+    try {
+        const options = JSON.parse(source).alex;
+        return options && typeof options === 'object' ? { options, configPath: file } : undefined;
+    } catch {
+        return undefined; // An unreadable package.json is not our concern.
+    }
+}
+
 /** Find the nearest config file, starting at `dir` and walking up. */
-function findConfig(dir: string): { options: Record<string, unknown>; configPath?: string; error?: string; skippedPath?: string } {
+function findConfig(dir: string): Found & { skippedPath?: string } {
     let skippedPath: string | undefined;
     for (let current = dir; ; current = path.dirname(current)) {
         // The command line would use a nearer JavaScript config, so say it is being skipped
-        if (!skippedPath) {
-            skippedPath = SKIPPED_RC_NAMES.map((name) => path.join(current, name)).find((file) => readIfFile(file) !== undefined);
+        skippedPath ??= SKIPPED_RC_NAMES.map((name) => path.join(current, name)).find((file) => readIfFile(file) !== undefined);
+        const found = fromRcFile(current) ?? fromPackageJson(current);
+        if (found) {
+            return { ...found, skippedPath };
         }
-        for (const name of RC_NAMES) {
-            const file = path.join(current, name);
-            const source = readIfFile(file);
-            if (source !== undefined) {
-                try {
-                    return { options: parseConfig(file, source), configPath: file, skippedPath };
-                } catch (e) {
-                    return { options: {}, configPath: file, error: `${ file }: ${ (e as Error).message }`, skippedPath };
-                }
-            }
-        }
-
-        const pkgFile = path.join(current, 'package.json');
-        const pkgSource = readIfFile(pkgFile);
-        if (pkgSource !== undefined) {
-            try {
-                const alexField = JSON.parse(pkgSource).alex;
-                if (alexField && typeof alexField === 'object') {
-                    return { options: alexField, configPath: pkgFile, skippedPath };
-                }
-            } catch {
-                // An unreadable package.json is not our concern.
-            }
-        }
-
         if (path.dirname(current) === current) {
             return { options: {}, skippedPath };
         }

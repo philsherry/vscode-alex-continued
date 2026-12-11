@@ -20,9 +20,8 @@ export class AlexVSCode {
         // VS Code settings give a name; an .alexrc gives the number (0 to 2)
         const rawSureness = currentSettings?.profanitySureness as unknown;
         const named = ['unlikely', 'maybe', 'likely'].indexOf(rawSureness as string);
-        const profanitySureness = (typeof rawSureness === 'number'
-            ? rawSureness
-            : named >= 0 ? named : undefined) as 0 | 1 | 2 | undefined;
+        const fromName = named >= 0 ? named : undefined;
+        const profanitySureness = (typeof rawSureness === 'number' ? rawSureness : fromName) as 0 | 1 | 2 | undefined;
         this._settings = {
             ...currentSettings,
             profanitySureness
@@ -30,15 +29,9 @@ export class AlexVSCode {
     }
 
     isTextDocument(textDocument: TextDocument) {
-        if (
-            textDocument !== null &&
+        return textDocument !== null &&
             typeof textDocument === 'object' &&
-            typeof textDocument.getText === 'function'
-        ) {
-            return true;
-        }
-
-        return false;
+            typeof textDocument.getText === 'function';
     }
 
     run(textDocument: TextDocument) {
@@ -101,7 +94,7 @@ export class AlexVSCode {
         })));
         messages.sort((a, b) => a.range.start.line - b.range.start.line
             || a.range.start.character - b.range.start.character);
-        // todo fix type
+        // messages has no proper type yet
         this.messages = messages;
         return Promise.resolve([]);
     }

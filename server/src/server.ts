@@ -168,7 +168,7 @@ docManager.documents.onDidSave(async event => {
     const textDocument: TextDocument = docManager.getDocumentFromUri(event.document.uri, true);
     const settings = await docManager.getDocumentSettings(textDocument.uri);
     if (settings?.strategy === 'user') {
-        // TODO: Should the diagnostics be resetted when document is saved?
+        // Open question: should saving a document reset the diagnostics?
         // await resetDiagnostics(textDocument.uri);
         return;
     }

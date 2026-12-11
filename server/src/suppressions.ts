@@ -19,8 +19,10 @@ export interface Suppressions {
 
 const blank = (text: string) => text.replace(/[^\r\n]/g, ' ');
 
-const fenced = /^ {0,3}(`{3,}|~{3,})[^\n]*(?:\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(?![\s\S]))/gm;
-const inlineCode = /(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g;
+// One expression, because the closing fence has to match the opening one
+// eslint-disable-next-line sonarjs/regex-complexity -- splitting it would scan the text twice
+const fenced = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))[^\n]*(?:\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(?![\s\S]))/gm;
+const inlineCode = /(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])+?(?<!`)\1(?!`)/g;
 
 // Four spaces or a tab start a code block, except inside a list or footnote.
 function maskIndentedCode(text: string): string {
@@ -45,12 +47,16 @@ function maskIndentedCode(text: string): string {
     }).join('\n');
 }
 
-export function parseSuppressions(source: string, tool: string): Suppressions {
+type Ignore = { start: number; end: number; names: string[]; reasoned: boolean };
+type Resume = { start: number; end: number; names: string[]; used: boolean };
+
+// Finds the comments, and blanks them so that they are not checked themselves
+function readDirectives(source: string, tool: string) {
     // Used only to tell whether a comment is shown as code
     const code = maskIndentedCode(source.replace(fenced, blank)).replace(inlineCode, blank);
     const directive = new RegExp(`^<!--\\s*${tool}\\s+(ignore|resume|disable|enable)\\b(:?)([\\s\\S]*?)-->$`);
-    const ignores: { start: number; end: number; names: string[]; reasoned: boolean }[] = [];
-    const resumes: { start: number; end: number; names: string[]; used: boolean }[] = [];
+    const ignores: Ignore[] = [];
+    const resumes: Resume[] = [];
     const problems: Problem[] = [];
     let masked = source;
 
@@ -77,6 +83,12 @@ export function parseSuppressions(source: string, tool: string): Suppressions {
             resumes.push({ start, end, names, used: false });
         }
     }
+
+    return { masked, ignores, resumes, problems };
+}
+
+export function parseSuppressions(source: string, tool: string): Suppressions {
+    const { masked, ignores, resumes, problems } = readDirectives(source, tool);
 
     const silenced: Silenced[] = [];
     for (const ignore of ignores) {
