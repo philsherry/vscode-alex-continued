@@ -12,7 +12,7 @@ The reasoning behind past decisions is in [RESEARCH.md](../docs/RESEARCH.md).
 
 ## Setting up
 
-You need Node 22 or newer (the `engines` field in `package.json` is the
+You need Node 24 or newer (the `engines` field in `package.json` is the
 source of truth, and the minimum moves forward as Node versions reach end
 of life).
 

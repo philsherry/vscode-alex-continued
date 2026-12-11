@@ -14,6 +14,7 @@ list them. You can find their history in the git log, and in
 
 - **Breaking:** the extension now needs VS Code 1.123 or newer, the first release to ship Node.js 24. If your VS Code is older, you stay on 0.8.0. Update VS Code to get newer releases.
 - Added keywords, so the extension is easier to find.
+- Building the project needs Node 24 or newer.
 
 ### Fixed
 

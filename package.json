@@ -28,7 +28,7 @@
         "theme": "light"
     },
     "engines": {
-        "node": ">=22",
+        "node": ">=24",
         "vscode": "^1.123.0"
     },
     "activationEvents": [
@@ -99,7 +99,7 @@
         "webpack": "npm run clean && webpack --mode production --config ./client/webpack.config.js && webpack --mode production --config ./server/webpack.config.js",
         "webpack:dev": "npm run clean && webpack --mode none --config ./client/webpack.config.js && webpack --mode none --config ./server/webpack.config.js",
         "watch": "tsc -b -w",
-        "lint": "eslint ./client/src ./server/src --ext .ts,.tsx",
+        "lint": "eslint server/src client/src",
         "postinstall": "cd server && npm install && cd ../client && npm install && cd ..",
         "clean": "rimraf client/out && rimraf server/out",
         "test": "npm run test:unit",
@@ -108,16 +108,16 @@
         "test:unit": "tsc -p server && tsc -p client && node --test \"server/test/*.test.js\" \"client/test/*.test.js\""
     },
     "devDependencies": {
+        "@eslint/js": "^10.0.0",
         "@types/mocha": "^9.0.0",
         "@types/node": "^24.19.5",
-        "@typescript-eslint/eslint-plugin": "^4.31.2",
-        "@typescript-eslint/parser": "^4.31.2",
-        "eslint": "^7.32.0",
+        "eslint": "^10.16.0",
         "merge-options": "^3.0.4",
         "mocha": "^9.1.1",
         "rimraf": "^5.0.10",
         "ts-loader": "^9.6.2",
         "typescript": "~6.0.3",
+        "typescript-eslint": "^8.75.0",
         "webpack": "^5.113.0",
         "webpack-cli": "^5.1.4"
     },

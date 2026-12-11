@@ -28,3 +28,14 @@ test('the oldest supported VS Code is 1.123, everywhere', () => {
 		assert.equal(devDependencies['@types/vscode'], '~1.120.0', folder);
 	}
 });
+
+test('the node floor is the same everywhere', () => {
+	const fs = require('node:fs');
+	const read = (file) => fs.readFileSync(`${__dirname}/../../${file}`, 'utf8');
+	assert.equal(manifest.engines.node, '>=24');
+	assert.match(read('.github/workflows/ci.yml'), /node: \['24', 'lts\/\*', 'node'\]/);
+	// the required check keeps its name when the floor moves
+	assert.match(read('.github/workflows/ci.yml'), /name: Node \$\{\{ matrix\.label \|\| matrix\.node \}\}/);
+	const versions = read('.github/workflows/release.yml').match(/node-version: .*/g);
+	assert.deepEqual(versions, ['node-version: 24', 'node-version: 24']);
+});
