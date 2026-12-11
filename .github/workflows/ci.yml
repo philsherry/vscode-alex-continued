@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   test:
-    name: Node ${{ matrix.node }}
+    name: Node ${{ matrix.label || matrix.node }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -29,7 +29,11 @@ jobs:
         # the newest release. The only number is the oldest one, and it
         # must match "engines.node" in package.json. The other two follow
         # Node on their own, so a new release needs no edit here.
-        node: ['22', 'lts/*', 'node']
+        node: ['24', 'lts/*', 'node']
+        # "Node oldest" is a required check, so its name must not change.
+        include:
+          - node: '24'
+            label: oldest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

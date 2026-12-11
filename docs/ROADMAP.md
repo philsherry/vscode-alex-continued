@@ -85,10 +85,9 @@ new release of Node or VS Code waits for us to add it. Instead we test
 for new versions automatically and find out when something breaks.
 
 - **Node (for people building the project):** the oldest release that
-  still gets security fixes, written as `>=22` today. Node 20 reached
-  end of life in April 2026 and 18 in April 2025, so both are dropped
-  now. When the oldest supported release reaches end of life, the bound
-  moves up in an ordinary pull request. Extension users are not affected,
+  we want to support, written as `>=24` today. Node 22 reaches end of
+  life in April 2027, so it is dropped now. When the oldest supported release
+  reaches end of life, the bound moves up in an ordinary pull request. Extension users are not affected,
   because VS Code ships its own Node.
 - **VS Code:** the engine is `^1.123.0`, the first release that ships Node
   24. The oldest release we support is never more than twelve months old,
@@ -250,14 +249,12 @@ and that the standard is checked by machines, not argued about in reviews.
 
 Everything here is **Proposed** until the owner confirms it.
 
-**What is there today:** ESLint 7.32.0 with typescript-eslint 4.31.2 and
-TypeScript 6.0 (moved from 4.4.3 by step 1 below), configured in the old `.eslintrc.js` format. That format
-is not just dated: ESLint 10, the current release, no longer reads
-`.eslintrc*` files at all. The rules are ESLint's recommended set and
-`semi`, with `no-unused-vars` and `no-explicit-any` switched off. There is
-no formatter, no `.editorconfig` and no check on commit messages. The code
-mixes 4-space indents in the source with tabs in the build config. The
-new test file is not linted, as lint only covers `src`.
+**What is there today:** ESLint 10 with typescript-eslint 8 and TypeScript
+6.0, configured in `eslint.config.mjs`. The rules are the two recommended
+sets and `semi`, with `no-unused-vars` and `no-explicit-any` switched off.
+There is no formatter, no `.editorconfig`, and no check on commit messages.
+The code mixes 4-space indents in the source with tabs in the build config.
+The tests are not linted, as lint only covers `src`.
 
 **The toolchain comes first, in this order,** because each step needs the
 one before it:
@@ -268,13 +265,11 @@ one before it:
    changes, as options that were fine in 4.4 are deprecated now.
 2. **`@types/node` to match the Node floor.** Done. Its current types do not
    parse with TypeScript 4.4, so this waits for step 1.
-3. **ESLint 7 to 10 and typescript-eslint 4 to 8, with an
-   `eslint.config.js`** (the "flat" format) in place of `.eslintrc.js`.
+3. Done. **ESLint 7 to 10 and typescript-eslint 4 to 8, with an
+   `eslint.config.mjs`** (the "flat" format) in place of `.eslintrc.js`.
    That skips two major versions, so it follows ESLint's migration guides
    for 8, 9, and 10. ESLint 10 needs Node `^20.19`, `^22.13` or `>=24`, and
-   our floor is `>=22`. **Open:** raise the floor to `>=22.13`, which
-   writes a minor version into `engines`, or accept that 22.0 to 22.12
-   cannot run the linter.
+   our floor is now `>=24`.
 
 Each step is its own pull request, and the checks must pass after each.
 The rules below build on a current ESLint and are not started before it.
