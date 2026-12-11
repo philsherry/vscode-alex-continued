@@ -10,3 +10,10 @@ test('every command says which extension it belongs to', () => {
 		assert.doesNotMatch(command.title, /^Alex Linter:/);
 	}
 });
+
+test('each strategy is described as what it does', () => {
+	const { enum: values, enumDescriptions } = manifest.contributes.configuration.properties['alex-linter.strategy'];
+	const describes = (value) => enumDescriptions[values.indexOf(value)];
+	assert.match(describes('onType'), /while typing/);
+	assert.match(describes('onSave'), /when saving/);
+});

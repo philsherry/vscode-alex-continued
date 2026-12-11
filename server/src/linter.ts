@@ -1,4 +1,4 @@
-import { Command, Diagnostic, NotificationType } from 'vscode-languageserver';
+import { Command, Diagnostic, NotificationType, Range } from 'vscode-languageserver';
 import { TextDocument, TextEdit } from 'vscode-languageserver-textdocument';
 import * as path from 'path';
 
@@ -6,7 +6,6 @@ import { DocumentManager } from './DocumentManager';
 import { AlexVSCode } from './alexVSCode';
 import { quickFixKey, quickFixLabel } from './codeActions';
 import { loadProjectConfig } from './alexConfig';
-import { Range } from 'vscode';
 import { AlexOptions } from 'alex';
 // const { performance } = require('perf_hooks');
 

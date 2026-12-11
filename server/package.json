@@ -1,6 +1,6 @@
 {
     "name": "vscode-alex-server",
-    "description": "Example implementation of a language server in node.",
+    "description": "Language server for Alex Linter (Continued).",
     "version": "1.0.0",
     "author": "tlahmann",
     "license": "MIT",

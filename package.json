@@ -37,6 +37,7 @@
         "onLanguage:latex",
         "onCommand:alex-linter.lint"
     ],
+    "keywords": ["alex", "inclusive language", "insensitive language", "writing", "linter", "markdown"],
     "categories": [
         "Linters",
         "Other"
@@ -57,8 +58,8 @@
                         "user"
                     ],
                     "enumDescriptions": [
-                        "Check the document while typing",
                         "Check the document when saving",
+                        "Check the document while typing",
                         "Check the document on user initiation"
                     ]
                 },
@@ -77,9 +78,9 @@
                         "unlikely"
                     ],
                     "enumDescriptions": [
-                        "Words that are likely profanity are marked as waring",
-                        "Words that are possibly profanity are marked as waring",
-                        "Words that are unlikely profanity are marked as waring"
+                        "Words that are likely profanity are marked as warning",
+                        "Words that are possibly profanity are marked as warning",
+                        "Words that are unlikely profanity are marked as warning"
                     ]
                 }
             }
@@ -108,7 +109,7 @@
     },
     "devDependencies": {
         "@types/mocha": "^9.0.0",
-        "@types/node": "^16.9.1",
+        "@types/node": "^16.18.126",
         "@typescript-eslint/eslint-plugin": "^4.31.2",
         "@typescript-eslint/parser": "^4.31.2",
         "eslint": "^7.32.0",
@@ -116,7 +117,7 @@
         "mocha": "^9.1.1",
         "rimraf": "^5.0.10",
         "ts-loader": "^9.6.2",
-        "typescript": "^4.4.3",
+        "typescript": "~6.0.3",
         "webpack": "^5.113.0",
         "webpack-cli": "^5.1.4"
     },
