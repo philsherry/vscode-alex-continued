@@ -64,37 +64,21 @@ connection.onInitialize(() => {
 // Register workspace actions when server is initialized
 connection.onInitialized(async () => {
 	// Register for the client notifications we can use
-	// not awaited yet, so this catches only errors thrown at once
-	// eslint-disable-next-line sonarjs/no-try-promise -- awaiting changes behaviour
 	try {
-		connection.client.register(DidChangeConfigurationNotification.type);
+		await connection.client.register(DidChangeConfigurationNotification.type);
 	} catch (error) {
-		if (error instanceof Error) {
-			// If error, send notification to client
-			throw new Error(
-				'VsCode Alex Linter "DidChangeConfigurationNotification" registration error: ' +
-					error.message +
-					'\n' +
-					error.stack,
-				{ cause: error }
-			);
-		}
+		console.error(
+			'VsCode Alex Linter "DidChangeConfigurationNotification" registration error: ' +
+				String(error)
+		);
 	}
-	// not awaited yet, so this catches only errors thrown at once
-	// eslint-disable-next-line sonarjs/no-try-promise -- awaiting changes behaviour
 	try {
-		connection.client.register(DidSaveTextDocumentNotification.type);
+		await connection.client.register(DidSaveTextDocumentNotification.type);
 	} catch (error) {
-		if (error instanceof Error) {
-			// If error, send notification to client
-			throw new Error(
-				'VsCode Alex Linter "DidSaveTextDocumentNotification" registration error: ' +
-					error.message +
-					'\n' +
-					error.stack,
-				{ cause: error }
-			);
-		}
+		console.error(
+			'VsCode Alex Linter "DidSaveTextDocumentNotification" registration error: ' +
+				String(error)
+		);
 	}
 });
 

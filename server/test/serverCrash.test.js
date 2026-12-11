@@ -56,7 +56,7 @@ async function shutdown(editor) {
 }
 
 // A minimal editor: speaks JSON-RPC to the server and answers its questions.
-function startEditor() {
+function startEditor({ refuseRegistration = false } = {}) {
 	const child = spawn(process.execPath, [serverPath, '--stdio'], {
 		stdio: ['pipe', 'pipe', 'pipe'],
 	});
@@ -65,6 +65,7 @@ function startEditor() {
 		exited: null,
 		heldConfigRequests: [],
 		holdConfig: true,
+		logged: [],
 		published: [],
 		stderr: '',
 	};
@@ -132,9 +133,19 @@ function startEditor() {
 					} else {
 						answerConfig(message);
 					}
+				} else if (
+					refuseRegistration &&
+					message.method === 'client/registerCapability'
+				) {
+					send({
+						error: { code: -32_603, message: 'registration refused' },
+						id: message.id,
+					});
 				} else {
 					send({ id: message.id, result: null });
 				}
+			} else if (message.method === 'window/logMessage') {
+				editor.logged.push(message.params.message);
 			} else if (message.method === 'textDocument/publishDiagnostics') {
 				editor.published.push(message.params);
 			} else if (message.id !== undefined && pending.has(message.id)) {
@@ -223,6 +234,27 @@ test('the server still lints a file after that sequence', async () => {
 			published.at(-1).diagnostics.map((d) => d.code),
 			['invalid']
 		);
+	} finally {
+		editor.child.kill();
+	}
+});
+
+test('the server carries on if the editor refuses a registration', async () => {
+	const editor = startEditor({ refuseRegistration: true });
+	try {
+		await initialize(editor);
+		await sleep(500);
+
+		assert.equal(
+			editor.exited,
+			null,
+			'the server exited: ' + editor.stderr.slice(-600)
+		);
+		assert.match(
+			editor.stderr + editor.logged.join('\n'),
+			/registration error/
+		);
+		assert.equal(await shutdown(editor), 'ok');
 	} finally {
 		editor.child.kill();
 	}
