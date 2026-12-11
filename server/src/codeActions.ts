@@ -11,6 +11,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { applyTextDocumentEditOnWorkspace } from './clientUtils';
 import { DocumentManager } from './DocumentManager';
 import { ignoreEdits, Scope } from './ignoreEdit';
+import { QuickFix, QuickFixes } from './linter';
 
 // Status notifications
 interface StatusParams {
@@ -114,22 +115,6 @@ export async function applyQuickFixes(
 	// console.log(`End fixing ${ textDocument.uri }`);
 }
 
-// Quick fix in the whole file
-export async function applyQuickFixesInFile(
-	diagnostics: Diagnostic[],
-	textDocumentUri: string,
-	docManager: DocumentManager
-) {
-	const textDocument: TextDocument =
-		docManager.getDocumentFromUri(textDocumentUri);
-	const fixRules = (diagnostics[0].code as string).split('-', 1)[0];
-	// console.log(`Request apply QuickFixes in file for all ${ fixRules } error in ${ textDocumentUri }`);
-	await docManager.validateTextDocument(textDocument, {
-		fix: true,
-		fixrules: fixRules,
-	});
-}
-
 // Offer to silence each alex finding. The client asks why first, so the
 // action runs a client command rather than editing the file itself.
 export function provideIgnoreCodeActions(
@@ -183,7 +168,7 @@ export function provideIgnoreCodeActions(
 export function provideQuickFixCodeActions(
 	textDocument: TextDocument,
 	codeActionParams: CodeActionParams,
-	docQuickFixes: any
+	docQuickFixes: QuickFixes
 ): CodeAction[] {
 	const diagnostics = codeActionParams.context.diagnostics;
 	if (!diagnostics?.length) {
@@ -214,7 +199,7 @@ export function provideQuickFixCodeActions(
 // Create QuickFix codeActions for diagnostic
 function createQuickFixCodeActions(
 	diagnostic: Diagnostic,
-	quickFix: any,
+	quickFix: QuickFix,
 	textDocumentUri: string
 ): CodeAction[] {
 	const codeActions: CodeAction[] = [];

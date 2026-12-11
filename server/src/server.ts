@@ -146,7 +146,7 @@ connection.onCodeAction(
 		if (document == null) {
 			return [];
 		}
-		const docQuickFixes: any = docManager.getDocQuickFixes(
+		const docQuickFixes = docManager.getDocQuickFixes(
 			codeActionParams.textDocument.uri
 		);
 		return [

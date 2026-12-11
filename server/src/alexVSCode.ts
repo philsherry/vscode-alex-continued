@@ -5,12 +5,22 @@
 'use strict';
 
 import { AlexOptions, markdown, text } from 'alex';
+import { DiagnosticSeverity, Range } from 'vscode-languageserver';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { parseSuppressions } from './suppressions';
 
+// Something alex, or an ignore comment, reports about a document
+export type Finding = {
+	message: { replace: string[]; result: string };
+	range: Range;
+	resolved: boolean;
+	ruleId?: string;
+	severity: DiagnosticSeverity;
+};
+
 export class AlexVSCode {
-	messages: any;
+	messages: Finding[] = [];
 	get settings(): AlexOptions {
 		return this._settings;
 	}
@@ -77,26 +87,31 @@ export class AlexVSCode {
 			}
 			return { character: offset - lineStarts[line], line };
 		};
-		let messages: any[] = check(source, this._settings).messages;
-		messages = messages.map((message: any) => ({
-			message: this.parseMessage(message.reason),
-			range: {
-				end: {
-					character: (message.location.end.column || message.column || 1) - 1,
-					line: (message.location.end.line || message.line || 1) - 1,
+		let messages: Finding[] = check(source, this._settings).messages.map(
+			(message) => ({
+				message: this.parseMessage(message.reason),
+				range: {
+					end: {
+						character: (message.location.end.column || message.column || 1) - 1,
+						line: (message.location.end.line || message.line || 1) - 1,
+					},
+					start: {
+						character:
+							(message.location.start.column || message.column || 1) - 1,
+						line: (message.location.start.line || message.line || 1) - 1,
+					},
 				},
-				start: {
-					character: (message.location.start.column || message.column || 1) - 1,
-					line: (message.location.start.line || message.line || 1) - 1,
-				},
-			},
-			resolved: false,
-			// The rule ID is what goes in an `allow` list, such as `invalid`
-			ruleId: message.ruleId as string | undefined,
-			// https://github.com/Microsoft/vscode-languageserver-node/blob/v2.6.2/types/src/main.ts#L130-L147
-			severity: message.fatal === true ? 1 : 2,
-		})) as any[];
-		messages = messages.filter((message: any) => {
+				resolved: false,
+				// The rule ID is what goes in an `allow` list, such as `invalid`
+				ruleId: message.ruleId as string | undefined,
+				// https://github.com/Microsoft/vscode-languageserver-node/blob/v2.6.2/types/src/main.ts#L130-L147
+				severity:
+					message.fatal === true
+						? DiagnosticSeverity.Error
+						: DiagnosticSeverity.Warning,
+			})
+		);
+		messages = messages.filter((message) => {
 			const offset =
 				lineStarts[message.range.start.line] + message.range.start.character;
 			return silenced.every(
@@ -113,7 +128,7 @@ export class AlexVSCode {
 				},
 				resolved: false,
 				ruleId: 'ignore-comment',
-				severity: 2,
+				severity: DiagnosticSeverity.Warning,
 			}))
 		);
 		messages.sort(
@@ -121,7 +136,6 @@ export class AlexVSCode {
 				a.range.start.line - b.range.start.line ||
 				a.range.start.character - b.range.start.character
 		);
-		// messages has no proper type yet
 		this.messages = messages;
 		return Promise.resolve([]);
 	}
