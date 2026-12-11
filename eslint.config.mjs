@@ -81,8 +81,6 @@ export default tseslint.config(
 			// the older recommended sets had these on
 			'@typescript-eslint/adjacent-overload-signatures': 'error',
 			'@typescript-eslint/no-empty-function': 'error',
-			// the server passes untyped objects around: typing them is its own change
-			'@typescript-eslint/no-explicit-any': 'off',
 		},
 	}
 );

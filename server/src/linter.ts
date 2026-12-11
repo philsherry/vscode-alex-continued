@@ -1,17 +1,12 @@
 import { AlexOptions } from 'alex';
 import * as path from 'node:path';
-import {
-	Command,
-	Diagnostic,
-	NotificationType,
-	Range,
-} from 'vscode-languageserver';
+import { Command, Diagnostic, NotificationType } from 'vscode-languageserver';
 import { TextDocument, TextEdit } from 'vscode-languageserver-textdocument';
 
 import { loadProjectConfig } from './alexConfig';
-import { AlexVSCode } from './alexVSCode';
+import { AlexVSCode, Finding } from './alexVSCode';
 import { quickFixKey, quickFixLabel } from './codeActions';
-import { DocumentManager } from './DocumentManager';
+import { DocumentManager, LintOptions } from './DocumentManager';
 // const { performance } = require('perf_hooks');
 
 // Status notifications
@@ -50,11 +45,15 @@ export const commands = [
 // Paths already reported, so the message shows once and not on every lint
 const reportedSkippedConfigs = new Set<string>();
 
+// The replacements on offer, by the finding they fix
+export type QuickFix = { errId: string; label: string; value: string };
+export type QuickFixes = Record<string, QuickFix[]>;
+
 // Validate a file
 export async function executeLinter(
 	textDocument: TextDocument,
 	docManager: DocumentManager,
-	opts: any = {}
+	opts: LintOptions = {}
 ): Promise<TextEdit[]> {
 	// const perfStart = performance.now();
 
@@ -135,7 +134,7 @@ export async function executeLinter(
 	// console.info(`Completed linting ${ textDocument.uri } in ${ (performance.now() - perfStart).toFixed(0) } ms`);
 
 	// // Parse results
-	const lintResults = linter.messages || {};
+	const lintResults = linter.messages;
 	const diagnostics: Diagnostic[] = parseLinterResultsIntoDiagnostics(
 		lintResults,
 		source,
@@ -165,23 +164,17 @@ export async function executeLinter(
 
 // Parse results into VsCode diagnostic
 export function parseLinterResultsIntoDiagnostics(
-	lintResults: any,
+	lintResults: Finding[],
 	source: string,
 	textDocument: TextDocument,
 	docManager: DocumentManager
 ) {
 	// Build diagnostics
 	const diagnostics: Diagnostic[] = [];
-	const docQuickFixes: any = {};
+	const docQuickFixes: QuickFixes = {};
 	// console.log(`Parsing results of ${ textDocument.uri }`);
 	// Get each error for the file
-	const results = (lintResults ?? []) as {
-		message: { replace: string[]; result: string };
-		range: Range;
-		ruleId?: string;
-		severity: 1 | 2 | 3 | 4 | undefined;
-	}[];
-	for (const r of results) {
+	for (const r of lintResults) {
 		// Create vscode Diagnostic
 		// Show alex's rule ID, so people know what to put in an `allow` list
 		const diagCode: string = r.ruleId || 'alex';

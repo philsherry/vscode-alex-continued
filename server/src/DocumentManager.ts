@@ -1,25 +1,39 @@
 import { AlexOptions } from 'alex';
-import { Diagnostic, TextDocuments } from 'vscode-languageserver';
+import {
+	Connection,
+	Diagnostic,
+	ExecuteCommandParams,
+	TextDocuments,
+} from 'vscode-languageserver';
 import {
 	DocumentUri,
 	TextDocument,
 	TextEdit,
 } from 'vscode-languageserver-textdocument';
 
+import { AlexVSCode } from './alexVSCode';
 import { applyIgnore, applyQuickFixes } from './codeActions';
-import { executeLinter } from './linter';
+import { executeLinter, QuickFixes } from './linter';
+
+export type LintOptions = {
+	fix?: boolean;
+	force?: boolean;
+	format?: boolean;
+};
 
 // Usable settings
 export interface VsCodeAlexLinterSettings extends AlexOptions {
 	strategy: string;
 }
 
+type Lint = { options?: LintOptions; uri: string };
+
 // Documents manager
 export class DocumentManager {
 	// list of documents managed by the client
 	documents: TextDocuments<TextDocument> = new TextDocuments(TextDocument);
 	// connection to client
-	connection: any;
+	connection: Connection;
 	// Counter for job id
 	currentTaskId: number = 0;
 
@@ -29,18 +43,21 @@ export class DocumentManager {
 		new Map();
 
 	// Memory stored values
-	private docLinters: Map<string, any> = new Map<string, any>();
+	private docLinters: Map<string, AlexVSCode> = new Map<string, AlexVSCode>();
 	private docsDiagnostics: Map<string, Diagnostic[]> = new Map<
 		string,
 		Diagnostic[]
 	>();
-	private docsDiagsQuickFixes: Map<string, any[]> = new Map<string, any[]>();
+	private docsDiagsQuickFixes: Map<string, QuickFixes> = new Map<
+		string,
+		QuickFixes
+	>();
 	// Lint/fix queue
-	private currentlyLinted: any[] = [];
-	private queuedLints: any[] = [];
+	private currentlyLinted: Lint[] = [];
+	private queuedLints: Lint[] = [];
 
 	// Initialize documentManager
-	constructor(cnx: any) {
+	constructor(cnx: Connection) {
 		this.connection = cnx;
 	}
 
@@ -65,10 +82,13 @@ export class DocumentManager {
 		this.docLinters.delete(textDocumentUri);
 	}
 	// Commands execution
-	async executeCommand(params: any) {
+	async executeCommand(params: ExecuteCommandParams) {
 		switch (params.command) {
 			case 'alex-linter.insertIgnore': {
-				await applyIgnore(params.arguments!, this);
+				await applyIgnore(
+					params.arguments as Parameters<typeof applyIgnore>[0],
+					this
+				);
 				break;
 			}
 			case 'alex-linter.lint': {
@@ -92,13 +112,13 @@ export class DocumentManager {
 	}
 
 	// Return NpmalexLinter instance associated to a document
-	getDocLinter(textDocumentUri: string): any {
+	getDocLinter(textDocumentUri: string): AlexVSCode | undefined {
 		return this.docLinters.get(textDocumentUri);
 	}
 
 	// Return quick fixes associated to a document
-	getDocQuickFixes(textDocumentUri: string): any[] {
-		return this.docsDiagsQuickFixes.get(textDocumentUri) || [];
+	getDocQuickFixes(textDocumentUri: string): QuickFixes {
+		return this.docsDiagsQuickFixes.get(textDocumentUri) || {};
 	}
 
 	// Return TextDocument from uri
@@ -190,7 +210,7 @@ export class DocumentManager {
 			uri: docUri,
 		});
 		this.docsDiagnostics.set(docUri, emptydiagnostics);
-		this.docsDiagsQuickFixes.set(docUri, []);
+		this.docsDiagsQuickFixes.set(docUri, {});
 		this.deleteDocLinter(docUri);
 	}
 
@@ -200,12 +220,12 @@ export class DocumentManager {
 	}
 
 	// Set document NpmalexLinter instance
-	setDocLinter(textDocumentUri: string, linter: any) {
+	setDocLinter(textDocumentUri: string, linter: AlexVSCode) {
 		this.docLinters.set(textDocumentUri, linter);
 	}
 
 	// Set document quick fixes
-	setDocQuickFixes(textDocumentUri: string, docQuickFixes: any) {
+	setDocQuickFixes(textDocumentUri: string, docQuickFixes: QuickFixes) {
 		this.docsDiagsQuickFixes.set(textDocumentUri, docQuickFixes);
 	}
 
@@ -222,7 +242,7 @@ export class DocumentManager {
 	// Validate a text document by calling linter
 	async validateTextDocument(
 		textDocument: TextDocument,
-		opts?: any
+		opts?: LintOptions
 	): Promise<TextEdit[]> {
 		// Remove duplicates in queue ( ref: https://stackoverflow.com/a/56757215/7113625 )
 		this.queuedLints = this.queuedLints.filter(
