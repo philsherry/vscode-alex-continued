@@ -266,7 +266,7 @@ one before it:
    needs TypeScript 4.8.4 or newer, and it supports versions below 6.1, so
    TypeScript 7 is not an option for it yet. The `tsconfig` files may need
    changes, as options that were fine in 4.4 are deprecated now.
-2. **`@types/node` to match the Node floor.** Its current types do not
+2. **`@types/node` to match the Node floor.** Done. Its current types do not
    parse with TypeScript 4.4, so this waits for step 1.
 3. **ESLint 7 to 10 and typescript-eslint 4 to 8, with an
    `eslint.config.js`** (the "flat" format) in place of `.eslintrc.js`.
