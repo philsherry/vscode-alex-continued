@@ -90,9 +90,11 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
 
     // Notify client that lint is starting
     // console.log(`Start linting ${ textDocument.uri }`);
+    const formatSuffix = opts.format ? '.format' : '';
+    const suffix = opts.fix ? '.fix' : formatSuffix;
     docManager.connection.sendNotification(StatusNotificationType, {
         id: linterTaskId,
-        state: 'lint.start' + (opts.fix ? '.fix' : opts.format ? '.format' : ''),
+        state: 'lint.start' + suffix,
         documents: [{ documentUri: textDocument.uri }],
         lastFileName: fileNm
     });
@@ -148,8 +150,6 @@ export async function executeLinter(textDocument: TextDocument, docManager: Docu
 
 // Parse results into VsCode diagnostic
 export function parseLinterResultsIntoDiagnostics(lintResults: any, source: string, textDocument: TextDocument, docManager: DocumentManager) {
-    const allText = source;
-
     // Build diagnostics
     const diagnostics: Diagnostic[] = [];
     const docQuickFixes: any = {};

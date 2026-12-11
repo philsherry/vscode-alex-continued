@@ -132,7 +132,8 @@ export async function applyIgnore(args: [string, number, string, string, Scope, 
     const text = textDocument.getText();
     const lines = text.split(/\r?\n/);
     const matches = lines.reduce<number[]>((found, l, i) => l === lineText ? [...found, i] : found, []);
-    const target = lines[line] === lineText ? line : matches.length === 1 ? matches[0] : undefined;
+    const onlyMatch = matches.length === 1 ? matches[0] : undefined;
+    const target = lines[line] === lineText ? line : onlyMatch;
     const insertions = target !== undefined && ignoreEdits(text, target, name, reason, scope);
     if (!insertions) {
         return;
@@ -155,7 +156,6 @@ export async function applyQuickFixes(diagnostic: Diagnostic, textDocumentUri: s
     }
 
     const textDocument: TextDocument = docManager.getDocumentFromUri(textDocumentUri);
-    const docLinter = docManager.getDocLinter(textDocument.uri);
     // console.log(`Start fixing ${ textDocument.uri }`);
     await docManager.connection.sendNotification(StatusNotificationType, {
         state: 'alex-linter.applyQuickFix',

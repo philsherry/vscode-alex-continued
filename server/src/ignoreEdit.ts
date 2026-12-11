@@ -8,15 +8,22 @@ export interface Insertion { line: number; character: number; newText: string }
 // Lines of front matter at the top of the file, which must stay at the top.
 // alex reads YAML (---) and TOML (+++).
 function frontMatterLength(lines: string[]): number {
-    const close = lines[0] === '---' ? /^(---|\.\.\.)\s*$/ : lines[0] === '+++' ? /^\+\+\+\s*$/ : undefined;
-    return close ? lines.findIndex((line, i) => i > 0 && close.test(line)) + 1 : 0;
+    let close: RegExp;
+    if (lines[0] === '---') {
+        close = /^(?:---|\.\.\.)\s*$/;
+    } else if (lines[0] === '+++') {
+        close = /^\+\+\+\s*$/;
+    } else {
+        return 0;
+    }
+    return lines.findIndex((line, i) => i > 0 && close.test(line)) + 1;
 }
 
 // The blank lines that end a block. A blank line inside fenced code does not.
 function breakLines(lines: string[]): boolean[] {
     let fence: string | undefined;
     return lines.map((line) => {
-        const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+        const marker = /^\s*(`{3,}(?!`)|~{3,}(?!~))(.*)$/.exec(line);
         if (fence) {
             if (marker && marker[1].startsWith(fence) && !marker[2].trim()) {
                 fence = undefined;
@@ -53,22 +60,26 @@ function blockAround(lines: string[], line: number, top: number, last: number): 
     if (/^\s/.test(lines[first]) || !lines.slice(first, end + 1).some((l) => listItem.test(l))) {
         return [first, end];
     }
-    for (let i = first - 1; i >= top; i--) {
-        if (!breaks[i]) {
-            const start = up(i);
-            if (!partOfList(lines[start])) {
-                break;
-            }
-            first = i = start;
+    // Take in the blocks before and after that belong to the same list
+    while (first > top) {
+        let previous = first - 1;
+        while (previous >= top && breaks[previous]) {
+            previous--;
         }
+        if (previous < top || !partOfList(lines[up(previous)])) {
+            break;
+        }
+        first = up(previous);
     }
-    for (let i = end + 1; i <= last; i++) {
-        if (!breaks[i]) {
-            if (!partOfList(lines[i])) {
-                break;
-            }
-            end = i = down(i);
+    while (end < last) {
+        let next = end + 1;
+        while (next <= last && breaks[next]) {
+            next++;
         }
+        if (next > last || !partOfList(lines[next])) {
+            break;
+        }
+        end = down(next);
     }
     return [first, end];
 }
