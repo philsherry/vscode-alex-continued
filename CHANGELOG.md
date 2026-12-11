@@ -10,6 +10,15 @@ list them. You can find their history in the git log, and in
 
 ## [Unreleased]
 
+### Fixed
+
+- The descriptions of the `onSave` and `onType` options for `alex-linter.strategy` were the wrong way round.
+- The `alex-linter.profanitySureness` descriptions now say "warning", not "waring".
+
+### Changed
+
+- Added keywords, so the extension is easier to find.
+
 ## [0.8.0] - 2026-12-10
 
 ### Added

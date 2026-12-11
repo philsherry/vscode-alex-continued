@@ -1,6 +1,9 @@
 {
     "compilerOptions": {
         "module": "commonjs",
+        "moduleResolution": "bundler",
+        "types": ["node"],
+        "strict": false,
         "target": "es6",
         "outDir": "out",
         "rootDir": "src",

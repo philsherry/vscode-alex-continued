@@ -251,7 +251,7 @@ and that the standard is checked by machines, not argued about in reviews.
 Everything here is **Proposed** until the owner confirms it.
 
 **What is there today:** ESLint 7.32.0 with typescript-eslint 4.31.2 and
-TypeScript 4.4.3, configured in the old `.eslintrc.js` format. That format
+TypeScript 6.0 (moved from 4.4.3 by step 1 below), configured in the old `.eslintrc.js` format. That format
 is not just dated: ESLint 10, the current release, no longer reads
 `.eslintrc*` files at all. The rules are ESLint's recommended set and
 `semi`, with `no-unused-vars` and `no-explicit-any` switched off. There is
@@ -262,7 +262,7 @@ new test file is not linted, as lint only covers `src`.
 **The toolchain comes first, in this order,** because each step needs the
 one before it:
 
-1. **TypeScript 4.4 to the newest 6.0 release.** typescript-eslint 8
+1. **TypeScript 4.4 to the newest 6.0 release.** Done. typescript-eslint 8
    needs TypeScript 4.8.4 or newer, and it supports versions below 6.1, so
    TypeScript 7 is not an option for it yet. The `tsconfig` files may need
    changes, as options that were fine in 4.4 are deprecated now.
