@@ -1,6 +1,7 @@
 'use strict';
-const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { test } = require('node:test');
+
 const manifest = require('../../package.json');
 
 // The original has a command of the same name, so say whose this one is

@@ -5,7 +5,7 @@
 'use strict';
 
 import { AlexOptions, markdown, text } from 'alex';
-import { TextDocument } from 'vscode-languageserver';
+import { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { parseSuppressions } from './suppressions';
 
@@ -27,7 +27,7 @@ export class AlexVSCode {
 		const named = ['unlikely', 'maybe', 'likely'].indexOf(
 			rawSureness as string
 		);
-		const fromName = named >= 0 ? named : undefined;
+		const fromName = named === -1 ? undefined : named;
 		const profanitySureness = (
 			typeof rawSureness === 'number' ? rawSureness : fromName
 		) as 0 | 1 | 2 | undefined;
@@ -39,7 +39,7 @@ export class AlexVSCode {
 
 	isTextDocument(textDocument: TextDocument) {
 		return (
-			textDocument !== null &&
+			textDocument != null &&
 			typeof textDocument === 'object' &&
 			typeof textDocument.getText === 'function'
 		);
@@ -99,8 +99,9 @@ export class AlexVSCode {
 		messages = messages.filter((message: any) => {
 			const offset =
 				lineStarts[message.range.start.line] + message.range.start.character;
-			return !silenced.some(
-				(s) => s.name === message.ruleId && offset >= s.start && offset < s.end
+			return silenced.every(
+				(s) =>
+					!(s.name === message.ruleId && offset >= s.start && offset < s.end)
 			);
 		});
 		messages.push(
@@ -126,9 +127,9 @@ export class AlexVSCode {
 	}
 
 	/**
-	 * @param candid Array of results
-	 * @return Returns an array where index 0 = array of even ones, and index 1 = array of odd ones
-	 */
+	@param candid Array of results
+	@returns Returns an array where index 0 = array of even ones, and index 1 = array of odd ones
+	*/
 	private getOdd(candid: string[]): string[] {
 		const oddOnes: string[] = [];
 		for (let i = 0; i < candid?.length; i++) {
@@ -143,7 +144,7 @@ export class AlexVSCode {
 		// alex marks words with backticks, which a screen reader may read out.
 		// The full stop makes VoiceOver pause before the line and column.
 		const result = results?.[0]
-			?.replace(/`([^`]*)`/g, '"$1"')
+			?.replaceAll(/`([^`]*)`/g, '"$1"')
 			.replace(/([^.!?])$/, '$1.');
 		return { replace, result };
 	}

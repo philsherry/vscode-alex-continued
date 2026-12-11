@@ -25,7 +25,7 @@ export interface Suppressions {
 	source: string;
 }
 
-const blank = (text: string) => text.replace(/[^\r\n]/g, ' ');
+const blank = (text: string) => text.replaceAll(/[^\r\n]/g, ' ');
 
 // One expression, because the closing fence has to match the opening one
 const fenced =
@@ -69,7 +69,7 @@ export function parseSuppressions(source: string, tool: string): Suppressions {
 					'This "ignore:" comment does nothing. Say why, after -- and before the end of the comment.',
 				start,
 			});
-		} else if (unclosed.length) {
+		} else if (unclosed.length > 0) {
 			problems.push({
 				end,
 				message: `This "ignore:" comment does nothing for "${unclosed.join(' ')}". Add <!--${tool} resume: ${unclosed.join(' ')}--> where checking should start again.`,
@@ -88,7 +88,7 @@ export function parseSuppressions(source: string, tool: string): Suppressions {
 	}
 
 	return {
-		problems: problems.sort((a, b) => a.start - b.start),
+		problems: problems.toSorted((a, b) => a.start - b.start),
 		silenced,
 		source: masked,
 	};
@@ -96,25 +96,25 @@ export function parseSuppressions(source: string, tool: string): Suppressions {
 
 // Four spaces or a tab start a code block, except inside a list or footnote.
 function maskIndentedCode(text: string): string {
-	let startsBlock = true;
-	let inList = false;
+	let isStartsBlock = true;
+	let isInList = false;
 	return text
 		.split('\n')
 		.map((line) => {
 			if (!line.trim()) {
-				startsBlock = true;
+				isStartsBlock = true;
 				return line;
 			}
-			if (/^(?: {4}| {0,3}\t)/.test(line) && startsBlock && !inList) {
+			if (isStartsBlock && !isInList && /^(?: {4}| {0,3}\t)/.test(line)) {
 				return blank(line);
 			}
-			const heading = /^ {0,3}#/.test(line);
+			const isHeading = /^ {0,3}#/.test(line);
 			if (/^\s*(?:[-*+]|\d+[.)]|\[\^[^\]]+\]:)\s/.test(line)) {
-				inList = true;
-			} else if (heading || (startsBlock && /^\S/.test(line))) {
-				inList = false;
+				isInList = true;
+			} else if (isHeading || (isStartsBlock && /^\S/.test(line))) {
+				isInList = false;
 			}
-			startsBlock = heading;
+			isStartsBlock = isHeading;
 			return line;
 		})
 		.join('\n');
@@ -123,12 +123,11 @@ function maskIndentedCode(text: string): string {
 // Finds the comments, and blanks them so that they are not checked themselves
 function readDirectives(source: string, tool: string) {
 	// Used only to tell whether a comment is shown as code
-	const code = maskIndentedCode(source.replace(fenced, blank)).replace(
-		inlineCode,
-		blank
-	);
+	const code = maskIndentedCode(
+		source.replaceAll(fenced, (found) => blank(found))
+	).replaceAll(inlineCode, (found) => blank(found));
 	const directive = new RegExp(
-		`^<!--\\s*${tool}\\s+(ignore|resume|disable|enable)\\b(:?)([\\s\\S]*?)-->$`
+		String.raw`^<!--\s*${tool}\s+(ignore|resume|disable|enable)\b(:?)([\s\S]*?)-->$`
 	);
 	const ignores: Ignore[] = [];
 	const resumes: Resume[] = [];

@@ -1,10 +1,11 @@
 'use strict';
-// Markdown files are checked in alex's markdown mode, and the extension
-// wakes up for every language it claims to check.
-const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+// Markdown files are checked in alex's markdown mode, and the extension
+// wakes up for every language it claims to check.
+const { test } = require('node:test');
+
 const { AlexVSCode } = require('../out/alexVSCode');
 
 const SAMPLE = [
@@ -28,7 +29,7 @@ const SAMPLE = [
 
 async function check(languageId) {
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId, getText: () => SAMPLE });
+	await linter.run({ getText: () => SAMPLE, languageId });
 	// Report the 1-based line of each finding.
 	return linter.messages.map((m) => m.range.start.line + 1);
 }
@@ -48,7 +49,7 @@ test('plain text checks everything, including code and link addresses', async ()
 });
 
 test('a document with no language id is checked as plain text', async () => {
-	assert.deepEqual(await check(undefined), await check('plaintext'));
+	assert.deepEqual(await check(), await check('plaintext'));
 });
 
 test('the extension activates for every language the client checks', () => {
@@ -60,9 +61,10 @@ test('the extension activates for every language the client checks', () => {
 		path.join(root, 'client', 'src', 'extension.ts'),
 		'utf8'
 	);
-	const languages = [...client.matchAll(/language:\s*'([^']+)'/g)].map(
-		(m) => m[1]
-	);
+	const languages = client
+		.matchAll(/language:\s*'([^']+)'/g)
+		.map((m) => m[1])
+		.toArray();
 	assert.ok(languages.length >= 3, 'found the client document selector');
 	for (const language of languages) {
 		assert.ok(

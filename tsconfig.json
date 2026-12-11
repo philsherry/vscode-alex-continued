@@ -3,8 +3,8 @@
 		"module": "commonjs",
 		"moduleResolution": "bundler",
 		"types": ["node"],
-		"strict": false,
-		"target": "es6",
+		"target": "es2024",
+		"strict": true,
 		"outDir": "out",
 		"rootDir": "src",
 		"sourceMap": true

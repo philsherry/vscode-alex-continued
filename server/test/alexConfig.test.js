@@ -3,11 +3,11 @@
 // Tests for reading a project's .alexrc, package.json "alex" field and
 // .alexignore. Each test builds a small project in a temporary folder.
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 
 const { loadProjectConfig } = require('../out/alexConfig');
@@ -24,14 +24,14 @@ function project(files) {
 		fs.writeFileSync(file, contents);
 	}
 	return {
-		root,
 		load: (doc) => loadProjectConfig(pathToFileURL(path.join(root, doc)).href),
+		root,
 	};
 }
 
 test.after(() => {
 	for (const root of roots) {
-		fs.rmSync(root, { recursive: true, force: true });
+		fs.rmSync(root, { force: true, recursive: true });
 	}
 });
 
@@ -52,7 +52,7 @@ for (const name of ['.alexrc', '.alexrc.json', '.alexrc.yml', '.alexrc.yaml']) {
 			name.endsWith('.yml') || name.endsWith('.yaml')
 				? 'allow:\n  - invalid\nnoBinary: true\n'
 				: '{ "allow": ["invalid"], "noBinary": true }';
-		const p = project({ [name]: contents, 'doc.md': '' });
+		const p = project({ 'doc.md': '', [name]: contents });
 		const config = p.load('doc.md');
 		assert.deepEqual(config.options, { allow: ['invalid'], noBinary: true });
 		assert.equal(config.configPath, path.join(p.root, name));
@@ -67,11 +67,11 @@ test('an .alexrc with no extension can hold YAML as well as JSON', () => {
 
 test('reads the "alex" field of package.json', () => {
 	const p = project({
-		'package.json': JSON.stringify({
-			name: 'book',
-			alex: { allow: ['invalid'] },
-		}),
 		'doc.md': '',
+		'package.json': JSON.stringify({
+			alex: { allow: ['invalid'] },
+			name: 'book',
+		}),
 	});
 	const config = p.load('doc.md');
 	assert.deepEqual(config.options, { allow: ['invalid'] });
@@ -81,8 +81,8 @@ test('reads the "alex" field of package.json', () => {
 test('a package.json without an "alex" field does not stop the search', () => {
 	const p = project({
 		'.alexrc.yaml': 'noBinary: true\n',
-		'sub/package.json': JSON.stringify({ name: 'sub' }),
 		'sub/doc.md': '',
+		'sub/package.json': JSON.stringify({ name: 'sub' }),
 	});
 	const config = p.load('sub/doc.md');
 	assert.deepEqual(config.options, { noBinary: true });
@@ -90,7 +90,7 @@ test('a package.json without an "alex" field does not stop the search', () => {
 });
 
 test('a broken package.json is ignored without an error', () => {
-	const p = project({ 'package.json': '{ not json', 'doc.md': '' });
+	const p = project({ 'doc.md': '', 'package.json': '{ not json' });
 	const config = p.load('doc.md');
 	assert.deepEqual(config.options, {});
 	assert.equal(config.error, undefined);
@@ -124,8 +124,8 @@ test('in one folder, .alexrc is read before the other names', () => {
 test('in one folder, an .alexrc wins over package.json', () => {
 	const p = project({
 		'.alexrc.yaml': 'noBinary: true\n',
-		'package.json': JSON.stringify({ alex: { noBinary: false } }),
 		'doc.md': '',
+		'package.json': JSON.stringify({ alex: { noBinary: false } }),
 	});
 	assert.deepEqual(p.load('doc.md').options, { noBinary: true });
 });
@@ -188,7 +188,7 @@ test('a folder named like a config file is not read as one', () => {
 
 test('an untitled document has no project to look in', () => {
 	const config = loadProjectConfig('untitled:Untitled-1');
-	assert.deepEqual(config, { options: {}, ignored: false });
+	assert.deepEqual(config, { ignored: false, options: {} });
 });
 
 // ---------- .alexignore ----------
@@ -196,8 +196,8 @@ test('an untitled document has no project to look in', () => {
 test('.alexignore skips a file that matches a pattern', () => {
 	const p = project({
 		'.alexignore': 'drafts/\n*.tmp.md\n',
-		'drafts/a.md': '',
 		'b.tmp.md': '',
+		'drafts/a.md': '',
 		'keep.md': '',
 	});
 	assert.equal(p.load('drafts/a.md').ignored, true);
@@ -229,8 +229,8 @@ test('an .alexignore in a parent folder applies to nested files', () => {
 test('patterns are relative to the folder holding the .alexignore', () => {
 	const p = project({
 		'.alexignore': '/top.md\n',
-		'top.md': '',
 		'sub/top.md': '',
+		'top.md': '',
 	});
 	assert.equal(p.load('top.md').ignored, true);
 	assert.equal(p.load('sub/top.md').ignored, false);
@@ -265,8 +265,8 @@ test('config and ignore are found independently', () => {
 test('a JavaScript config is reported as skipped, not run', () => {
 	for (const name of ['.alexrc.js', '.alexrc.cjs', '.alexrc.mjs']) {
 		const p = project({
-			[name]: 'throw new Error("must not run")',
 			'doc.md': '',
+			[name]: 'throw new Error("must not run")',
 		});
 		const result = p.load('doc.md');
 		assert.equal(result.skippedPath, path.join(p.root, name));

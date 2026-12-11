@@ -1,12 +1,12 @@
 'use strict';
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
+const test = require('node:test');
 
 const {
-	ORIGINAL_EXTENSION_ID,
 	CONFLICT_MESSAGE,
 	isOriginalInstalled,
+	ORIGINAL_EXTENSION_ID,
 } = require('../out/conflict');
 
 test('detects the original extension when VS Code has it', () => {
@@ -21,7 +21,7 @@ test('detects the original extension when VS Code has it', () => {
 
 test('stays quiet when the original is not installed', () => {
 	assert.equal(
-		isOriginalInstalled(() => undefined),
+		isOriginalInstalled(() => {}),
 		false
 	);
 });

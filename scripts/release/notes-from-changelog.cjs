@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * notes-from-changelog.cjs — Extract a changelog section for release publishing.
- *
- * Reads `CHANGELOG.md` and prints the body of the `## [<version>]` section to
- * stdout. Used by the release workflow to populate GitHub release notes from the
- * changelog without manual copy-paste.
- *
- * Usage: `npm run release:notes -- <version>`
- *
- * Exits 0 with the section body on success, 1 if the version is missing or its
- * section is empty.
- *
- * Kept as plain CommonJS so it runs with `node` alone in CI, without the
- * build tools.
- */
+notes-from-changelog.cjs — Extract a changelog section for release publishing.
+
+Reads `CHANGELOG.md` and prints the body of the `## [<version>]` section to
+stdout. Used by the release workflow to populate GitHub release notes from the
+changelog without manual copy-paste.
+
+Usage: `npm run release:notes -- <version>`
+
+Exits 0 with the section body on success, 1 if the version is missing or its
+section is empty.
+
+Kept as plain CommonJS so it runs with `node` alone in CI, without the
+build tools.
+*/
 
 const fs = require('node:fs');
 const path = require('node:path');

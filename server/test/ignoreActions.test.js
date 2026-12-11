@@ -1,25 +1,22 @@
 'use strict';
+const assert = require('node:assert/strict');
 // The quick fixes that offer to ignore a finding, and what they do.
 const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { provideIgnoreCodeActions, applyIgnore } = require('../out/codeActions');
+
+const { applyIgnore, provideIgnoreCodeActions } = require('../out/codeActions');
 const { fakeDocManager } = require('./fakeDocManager');
 
 const doc = (text, languageId = 'markdown') => ({
-	uri: 'file:///a.md',
-	languageId,
-	version: 3,
 	getText: () => text,
+	languageId,
+	uri: 'file:///a.md',
+	version: 3,
 });
-const finding = (
-	code = 'fatherland-motherland',
-	source = 'alexLinter',
-	line = 0
-) => ({
+const finding = (code = 'fatherland-motherland', source = 'alexLinter') => ({
 	code,
-	source,
 	message: 'm',
-	range: { start: { line, character: 0 }, end: { line, character: 1 } },
+	range: { end: { character: 1, line: 0 }, start: { character: 0, line: 0 } },
+	source,
 });
 const TEXT = 'I miss my motherland.\n';
 
@@ -65,7 +62,8 @@ async function run(textNow, reason = 'a title') {
 }
 
 test('applying it edits the version of the file that is open', async () => {
-	const [change] = (await run(TEXT)).documentChanges;
+	const { documentChanges } = await run(TEXT);
+	const [change] = documentChanges;
 	assert.equal(change.textDocument.version, 3);
 	assert.equal(change.edits.length, 2);
 	assert.match(
@@ -80,7 +78,8 @@ test('nothing happens if the line has changed since, or there is no reason', asy
 });
 
 test('a finding that moved while the reason was typed is still ignored', async () => {
-	const [change] = (await run(`New line.\n\n${TEXT}`)).documentChanges;
+	const { documentChanges } = await run(`New line.\n\n${TEXT}`);
+	const [change] = documentChanges;
 	assert.equal(change.edits[0].range.start.line, 2);
 	assert.equal(
 		await run(`New.\n\n${TEXT}${TEXT}`),

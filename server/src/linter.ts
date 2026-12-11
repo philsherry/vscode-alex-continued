@@ -1,5 +1,5 @@
 import { AlexOptions } from 'alex';
-import * as path from 'path';
+import * as path from 'node:path';
 import {
 	Command,
 	Diagnostic,
@@ -54,7 +54,7 @@ const reportedSkippedConfigs = new Set<string>();
 export async function executeLinter(
 	textDocument: TextDocument,
 	docManager: DocumentManager,
-	opts: any = { fix: false, format: false }
+	opts: any = {}
 ): Promise<TextEdit[]> {
 	// const perfStart = performance.now();
 
@@ -116,10 +116,12 @@ export async function executeLinter(
 		if (!opts.format) {
 			docManager.setDocLinter(textDocument.uri, linter);
 		}
-	} catch (e) {
-		if (e instanceof Error) {
+	} catch (error) {
+		if (error instanceof Error) {
 			// If error, send notification to client
-			console.error('VsCode Alex Lint error: ' + e.message + '\n' + e.stack);
+			console.error(
+				'VsCode Alex Lint error: ' + error.message + '\n' + error.stack
+			);
 		}
 		// console.log(`Error linting ${ textDocument.uri }` + e.message + '\n' + e.stack);
 		docManager.connection.sendNotification(StatusNotificationType, {
@@ -128,7 +130,7 @@ export async function executeLinter(
 			lastFileName: fileNm,
 			state: 'lint.error',
 		});
-		return Promise.resolve([]);
+		return [];
 	}
 	// console.info(`Completed linting ${ textDocument.uri } in ${ (performance.now() - perfStart).toFixed(0) } ms`);
 
@@ -158,7 +160,7 @@ export async function executeLinter(
 		state: 'lint.end',
 		// lastLintTimeMs: performance.now() - perfStart
 	});
-	return Promise.resolve(textEdits);
+	return textEdits;
 }
 
 // Parse results into VsCode diagnostic
@@ -173,39 +175,38 @@ export function parseLinterResultsIntoDiagnostics(
 	const docQuickFixes: any = {};
 	// console.log(`Parsing results of ${ textDocument.uri }`);
 	// Get each error for the file
-	lintResults?.forEach(
-		(r: {
-			message: { replace: string[]; result: string };
-			range: Range;
-			ruleId?: string;
-			severity: 1 | 2 | 3 | 4 | undefined;
-		}) => {
-			// Create vscode Diagnostic
-			// Show alex's rule ID, so people know what to put in an `allow` list
-			const diagCode: string = r.ruleId || 'alex';
-			const fixKey: string = quickFixKey(diagCode, r.range, r.message?.result);
-			const diagnostic: Diagnostic = {
-				code: diagCode,
-				message: r.message?.result,
-				range: r.range,
-				severity: r.severity,
-				source: 'alexLinter',
-			};
-			// Add quick fix if error is fixable. This will be reused in CodeActionProvider
-			if (r.message?.replace?.length) {
-				docQuickFixes[fixKey] = [];
-				r.message.replace.forEach((replace, j: number) => {
-					docQuickFixes[fixKey].push({
-						errId: 'err.id-' + j,
-						label: quickFixLabel(replace),
-						value: replace,
-					});
+	const results = (lintResults ?? []) as {
+		message: { replace: string[]; result: string };
+		range: Range;
+		ruleId?: string;
+		severity: 1 | 2 | 3 | 4 | undefined;
+	}[];
+	for (const r of results) {
+		// Create vscode Diagnostic
+		// Show alex's rule ID, so people know what to put in an `allow` list
+		const diagCode: string = r.ruleId || 'alex';
+		const fixKey: string = quickFixKey(diagCode, r.range, r.message?.result);
+		const diagnostic: Diagnostic = {
+			code: diagCode,
+			message: r.message?.result,
+			range: r.range,
+			severity: r.severity,
+			source: 'alexLinter',
+		};
+		// Add quick fix if error is fixable. This will be reused in CodeActionProvider
+		if (r.message?.replace?.length) {
+			docQuickFixes[fixKey] = [];
+			for (const [j, replace] of r.message.replace.entries()) {
+				docQuickFixes[fixKey].push({
+					errId: 'err.id-' + j,
+					label: quickFixLabel(replace),
+					value: replace,
 				});
 			}
-
-			diagnostics.push(diagnostic);
 		}
-	);
+
+		diagnostics.push(diagnostic);
+	}
 	docManager.setDocQuickFixes(textDocument.uri, docQuickFixes);
 	return diagnostics;
 }
@@ -229,5 +230,8 @@ function warnAboutSkippedConfig(
 	// Resolves when the user dismisses it, so do not wait for it
 	Promise.resolve(
 		docManager.connection.window.showWarningMessage(skippedConfigMessage(file))
-	).catch(() => undefined);
+		// eslint-disable-next-line unicorn/prefer-await -- awaiting would hold up the lint
+	).catch(() => {
+		// nothing to do if the warning cannot be shown
+	});
 }

@@ -40,7 +40,7 @@ function frontMatterLength(lines: string[]): number {
 }
 
 const listItem = /^ {0,3}(?:[-*+]|\d+[.)])\s/;
-const partOfList = (line: string) =>
+const isPartOfList = (line: string) =>
 	listItem.test(line) || /^(?: {2}|\t)/.test(line);
 
 // Returns undefined when the new pair would not work, for example when it
@@ -56,8 +56,7 @@ export function ignoreEdits(
 	const lines = text.split(eol);
 	const top = frontMatterLength(lines);
 	// The empty string after a final newline is not a line to wrap
-	const last =
-		lines[lines.length - 1] === '' ? lines.length - 2 : lines.length - 1;
+	const last = lines.length - (lines.at(-1) === '' ? 2 : 1);
 	if (line < top || line > last || !lines[line].trim()) {
 		return undefined;
 	}
@@ -121,7 +120,7 @@ function blockAround(
 	// An indented block sits inside a list item, and its comments can too
 	if (
 		/^\s/.test(lines[first]) ||
-		!lines.slice(first, end + 1).some((l) => listItem.test(l))
+		lines.slice(first, end + 1).every((l) => !listItem.test(l))
 	) {
 		return [first, end];
 	}
@@ -131,7 +130,7 @@ function blockAround(
 		while (previous >= top && breaks[previous]) {
 			previous--;
 		}
-		if (previous < top || !partOfList(lines[up(previous)])) {
+		if (previous < top || !isPartOfList(lines[up(previous)])) {
 			break;
 		}
 		first = up(previous);
@@ -141,7 +140,7 @@ function blockAround(
 		while (next <= last && breaks[next]) {
 			next++;
 		}
-		if (next > last || !partOfList(lines[next])) {
+		if (next > last || !isPartOfList(lines[next])) {
 			break;
 		}
 		end = down(next);

@@ -8,7 +8,6 @@ import {
 	DidSaveTextDocumentNotification,
 	DocumentFormattingParams,
 	ExecuteCommandParams,
-	InitializeParams,
 	NotificationType,
 	ProposedFeatures,
 	TextDocumentChangeEvent,
@@ -40,9 +39,9 @@ const connection = createConnection(ProposedFeatures.all);
 const docManager = new DocumentManager(connection);
 
 let lastChangeConfigEventReceived: number;
-const delayBeforeLintAgainAfterConfigUpdate = 1_500;
+const delayBeforeLintAgainAfterConfigUpdate = 1500;
 
-connection.onInitialize((params: InitializeParams) => {
+connection.onInitialize(() => {
 	return {
 		capabilities: {
 			codeActionProvider: {
@@ -65,33 +64,35 @@ connection.onInitialize((params: InitializeParams) => {
 // Register workspace actions when server is initialized
 connection.onInitialized(async () => {
 	// Register for the client notifications we can use
+	// not awaited yet, so this catches only errors thrown at once
+	// eslint-disable-next-line sonarjs/no-try-promise -- awaiting changes behaviour
 	try {
 		connection.client.register(DidChangeConfigurationNotification.type);
-	} catch (e) {
-		if (e instanceof Error) {
+	} catch (error) {
+		if (error instanceof Error) {
 			// If error, send notification to client
-			return Promise.reject(
-				new Error(
-					'VsCode Alex Linter "DidChangeConfigurationNotification" registration error: ' +
-						e.message +
-						'\n' +
-						e.stack
-				)
+			throw new Error(
+				'VsCode Alex Linter "DidChangeConfigurationNotification" registration error: ' +
+					error.message +
+					'\n' +
+					error.stack,
+				{ cause: error }
 			);
 		}
 	}
+	// not awaited yet, so this catches only errors thrown at once
+	// eslint-disable-next-line sonarjs/no-try-promise -- awaiting changes behaviour
 	try {
 		connection.client.register(DidSaveTextDocumentNotification.type);
-	} catch (e) {
-		if (e instanceof Error) {
+	} catch (error) {
+		if (error instanceof Error) {
 			// If error, send notification to client
-			return Promise.reject(
-				new Error(
-					'VsCode Alex Linter "DidSaveTextDocumentNotification" registration error: ' +
-						e.message +
-						'\n' +
-						e.stack
-				)
+			throw new Error(
+				'VsCode Alex Linter "DidSaveTextDocumentNotification" registration error: ' +
+					error.message +
+					'\n' +
+					error.stack,
+				{ cause: error }
 			);
 		}
 	}
@@ -99,24 +100,26 @@ connection.onInitialized(async () => {
 
 // Lint again all opened documents in configuration changed
 // wait N seconds in case a new config change arrive, run just after the last one
-connection.onDidChangeConfiguration(async (change) => {
+connection.onDidChangeConfiguration(async () => {
 	lastChangeConfigEventReceived = performance.now();
 	setTimeout(async () => {
 		if (
-			performance.now() - lastChangeConfigEventReceived >
+			performance.now() - lastChangeConfigEventReceived <=
 			delayBeforeLintAgainAfterConfigUpdate
 		) {
-			// Reset all cached document settings
-			docManager.removeDocumentSettings('all');
-			// Revalidate all open text documents
-			for (const doc of docManager.documents.all()) {
-				const settings = await docManager.getDocumentSettings(doc.uri);
-				if (settings?.strategy === 'user') {
-					await resetDiagnostics(doc.uri);
-					continue;
-				}
-				await docManager.validateTextDocument(doc);
+			return;
+		}
+
+		// Reset all cached document settings
+		docManager.removeDocumentSettings('all');
+		// Revalidate all open text documents
+		for (const doc of docManager.documents.all()) {
+			const settings = await docManager.getDocumentSettings(doc.uri);
+			if (settings?.strategy === 'user') {
+				await resetDiagnostics(doc.uri);
+				continue;
 			}
+			await docManager.validateTextDocument(doc);
 		}
 	}, delayBeforeLintAgainAfterConfigUpdate);
 });
@@ -132,7 +135,7 @@ connection.onDocumentFormatting(
 		const { textDocument } = params;
 		const settings = await docManager.getDocumentSettings(textDocument.uri);
 		if (settings?.strategy === 'user') {
-			return Promise.reject();
+			throw undefined;
 		}
 		const document = docManager.getDocumentFromUri(textDocument.uri);
 		const textEdits: TextEdit[] = await docManager.formatTextDocument(document);
@@ -150,7 +153,7 @@ connection.onDocumentFormatting(
 // Manage to provide code actions (QuickFixes) when the user selects a part of the source code containing diagnostics
 connection.onCodeAction(
 	async (codeActionParams: CodeActionParams): Promise<CodeAction[]> => {
-		if (!codeActionParams.context.diagnostics.length) {
+		if (codeActionParams.context.diagnostics.length === 0) {
 			return [];
 		}
 		const document = docManager.getDocumentFromUri(

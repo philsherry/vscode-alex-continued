@@ -4,16 +4,16 @@
 // linted. These go through the real linter, so they show what a user would
 // see: which findings appear.
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 const { TextDocument } = require('vscode-languageserver-textdocument');
 
-const { executeLinter } = require('../out/linter');
 const { AlexVSCode } = require('../out/alexVSCode');
+const { executeLinter } = require('../out/linter');
 const { fakeDocManager } = require('./fakeDocManager');
 
 const TEXT = 'Why do disabled people need that? Fuck that, just do it.';
@@ -21,17 +21,15 @@ const roots = [];
 
 test.after(() => {
 	for (const root of roots) {
-		fs.rmSync(root, { recursive: true, force: true });
+		fs.rmSync(root, { force: true, recursive: true });
 	}
 });
 
+const DEFAULT_SETTINGS = { profanitySureness: 'maybe' };
+
 // Lint TEXT in a project built from { 'relative/path': 'contents' }, with the
 // given VS Code settings. Returns the words that were flagged.
-async function lint(
-	files,
-	settings = { profanitySureness: 'maybe' },
-	text = TEXT
-) {
+async function lint(files, settings = DEFAULT_SETTINGS, text = TEXT) {
 	const doc = 'doc.txt';
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'alex-lint-'));
 	roots.push(root);
@@ -159,7 +157,9 @@ test('a file not matched by .alexignore is linted', async () => {
 test('a broken config does not stop the file being linted', async () => {
 	const originalError = console.error;
 	const logged = [];
-	console.error = (...args) => logged.push(args.join(' '));
+	console.error = (...args) => {
+		logged.push(args.join(' '));
+	};
 	try {
 		const { words } = await lint({ '.alexrc.yaml': 'allow: [unclosed\n' });
 		assert.ok(words.includes('disabled'), 'settings still apply');
