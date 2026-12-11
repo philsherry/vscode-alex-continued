@@ -1,0 +1,12 @@
+out/
+tmp/
+.docs/
+.superpowers/
+package-lock.json
+# Test fixtures: their whitespace matters
+examples/
+example.md
+example.tex
+example.txt
+# Someone else's text, kept as published
+.github/CODE_OF_CONDUCT.md
