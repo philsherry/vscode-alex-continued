@@ -1,5 +1,6 @@
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import js from '@eslint/js';
+import perfectionist from 'eslint-plugin-perfectionist';
 import regexp from 'eslint-plugin-regexp';
 import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
@@ -14,11 +15,17 @@ export default tseslint.config(
 			sonarjs.configs.recommended,
 			regexp.configs['flat/recommended'],
 			comments.recommended,
+			perfectionist.configs['recommended-natural'],
 		],
 		rules: {
 			semi: ['error', 'always'],
 			// a disabled rule needs its reason beside it
 			'@eslint-community/eslint-comments/require-description': 'error',
+			// a comment in a class starts a group, so members stay under their heading
+			'perfectionist/sort-classes': [
+				'error',
+				{ partitionByComment: true, type: 'natural' },
+			],
 			// the older recommended sets had these on
 			'no-inner-declarations': 'error',
 			'@typescript-eslint/adjacent-overload-signatures': 'error',

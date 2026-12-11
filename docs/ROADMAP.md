@@ -89,8 +89,7 @@ for new versions automatically and find out when something breaks.
   life in April 2027, so it is dropped now. When the oldest supported release
   reaches end of life, the bound moves up in an ordinary pull request. Extension users are not affected,
   because VS Code ships its own Node.
-- **VS Code:** the engine is `^1.123.0`, the first release that ships Node
-  24. The oldest release we support is never more than twelve months old,
+- **VS Code:** the engine is `^1.123.0`, the first release that ships Node 24. The oldest release we support is never more than twelve months old,
   and never ships a Node that has reached end of life. Newer VS Code
   releases need nothing from us, as the engine is a lower bound.
 - **New versions arrive without us:** continuous integration builds and
@@ -146,12 +145,12 @@ depend on a build change nobody has tested.
 Nothing can be released until these are settled. All four were decided
 on 9 December 2026, accepting the suggested answers.
 
-| Decision | Why it blocks | Decided |
-|---|---|---|
-| Where the project lives on GitHub | Everything outward-facing needs a home, and upstream pull requests need a fork. | **Rename the existing fork** `philsherry/vscode-alex` to `vscode-alex-continued`. It keeps GitHub's "forked from" link, so pull requests to the original still work, and GitHub redirects the old URL. A new repository loses both. |
+| Decision                                                    | Why it blocks                                                                                                    | Decided                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Where the project lives on GitHub                           | Everything outward-facing needs a home, and upstream pull requests need a fork.                                  | **Rename the existing fork** `philsherry/vscode-alex` to `vscode-alex-continued`. It keeps GitHub's "forked from" link, so pull requests to the original still work, and GitHub redirects the old URL. A new repository loses both.                                                                                                                                                                                                  |
 | Publisher ID, on the Visual Studio Marketplace and Open VSX | It must be identical on both and in `package.json`. Until then nothing may go out under the original's identity. | **`philsherry`**, so it can be reused for other extensions. On 9 December 2026 neither registry showed a publisher or namespace with that name: the Marketplace publisher page and the Open VSX namespace both returned "not found", where known publishers returned a page. That is a public lookup, not a reservation, and the Marketplace may not list a publisher that has no extensions yet. The sign-up form is the real test. |
-| Package and display name | Users need to tell it apart from the original. | Package `alex-linter-continued`, display name "Alex Linter (Continued)". The ID `philsherry.alex-linter-continued` cannot be confused with `tlahmann.alex-linter`. |
-| Starting version | The last upstream release is 0.6.6. | **0.6.7**: a fix-only release, continuing from the last one. |
+| Package and display name                                    | Users need to tell it apart from the original.                                                                   | Package `alex-linter-continued`, display name "Alex Linter (Continued)". The ID `philsherry.alex-linter-continued` cannot be confused with `tlahmann.alex-linter`.                                                                                                                                                                                                                                                                   |
+| Starting version                                            | The last upstream release is 0.6.6.                                                                              | **0.6.7**: a fix-only release, continuing from the last one.                                                                                                                                                                                                                                                                                                                                                                         |
 
 Because the extension ID changes, the README will tell people to uninstall
 the original first.
@@ -416,14 +415,14 @@ These were looked at and left out on purpose.
 
 ## Where each parent issue goes
 
-| Issue | Stage |
-|---|---|
-| [tlahmann #11](https://github.com/tlahmann/vscode-alex/issues/11): Open VSX | 1 |
-| [shinnn #5](https://github.com/shinnn/vscode-alex/issues/5): where is the extension? | 1 |
-| [tlahmann #8](https://github.com/tlahmann/vscode-alex/issues/8), [#4](https://github.com/tlahmann/vscode-alex/issues/4): config | 2b |
-| [tlahmann #3](https://github.com/tlahmann/vscode-alex/issues/3): more file types | 2c |
-| [tlahmann #9](https://github.com/tlahmann/vscode-alex/issues/9): `master` not flagged | 2c (investigate) |
-| [shinnn #1](https://github.com/shinnn/vscode-alex/issues/1): "The bit." flagged | 2c (investigate) |
-| [tlahmann #2](https://github.com/tlahmann/vscode-alex/issues/2): linter did not run | Already fixed upstream |
-| [shinnn #4](https://github.com/shinnn/vscode-alex/issues/4): quick fixes | Already done upstream in 0.6.1 |
-| [tlahmann #10](https://github.com/tlahmann/vscode-alex/issues/10): rename to "prime" | Not doing |
+| Issue                                                                                                                           | Stage                          |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| [tlahmann #11](https://github.com/tlahmann/vscode-alex/issues/11): Open VSX                                                     | 1                              |
+| [shinnn #5](https://github.com/shinnn/vscode-alex/issues/5): where is the extension?                                            | 1                              |
+| [tlahmann #8](https://github.com/tlahmann/vscode-alex/issues/8), [#4](https://github.com/tlahmann/vscode-alex/issues/4): config | 2b                             |
+| [tlahmann #3](https://github.com/tlahmann/vscode-alex/issues/3): more file types                                                | 2c                             |
+| [tlahmann #9](https://github.com/tlahmann/vscode-alex/issues/9): `master` not flagged                                           | 2c (investigate)               |
+| [shinnn #1](https://github.com/shinnn/vscode-alex/issues/1): "The bit." flagged                                                 | 2c (investigate)               |
+| [tlahmann #2](https://github.com/tlahmann/vscode-alex/issues/2): linter did not run                                             | Already fixed upstream         |
+| [shinnn #4](https://github.com/shinnn/vscode-alex/issues/4): quick fixes                                                        | Already done upstream in 0.6.1 |
+| [tlahmann #10](https://github.com/tlahmann/vscode-alex/issues/10): rename to "prime"                                            | Not doing                      |

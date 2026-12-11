@@ -56,8 +56,8 @@ replaces the built server, so `F5` builds again before it launches.
   `chore`.
 - **Checks must pass.** CI type checks, lints, runs the unit tests, and
   builds the bundles on the supported Node versions.
-- **Lint and formatting:** *coming.* A formatter and a tighter lint set
-  are planned for stage 1b, and will be enforced in CI.
+- **Lint and formatting:** run `npm run format` and `npm run lint` before you
+  push. CI checks both.
 - Do not commit generated output, `node_modules`, or personal notes.
 
 ## Language and tone

@@ -1,35 +1,35 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "build",
-            "detail": "Bundle the client and server the way the published package does",
-            "type": "npm",
-            "script": "webpack:dev",
-            "group": { "kind": "build", "isDefault": true },
-            "presentation": { "reveal": "silent", "panel": "shared" },
-            "problemMatcher": []
-        },
-        {
-            "label": "test",
-            "detail": "Unit tests. This overwrites server/out, so run build again before launching",
-            "type": "npm",
-            "script": "test:unit",
-            "group": { "kind": "test", "isDefault": true },
-            "problemMatcher": "$tsc"
-        },
-        {
-            "label": "lint",
-            "type": "npm",
-            "script": "lint",
-            "problemMatcher": "$eslint-stylish"
-        },
-        {
-            "label": "package",
-            "detail": "Build the .vsix, to install by hand with 'Install from VSIX'",
-            "type": "shell",
-            "command": "mkdir -p tmp/package && npx vsce package --out tmp/package/alex-linter-continued.vsix",
-            "problemMatcher": []
-        }
-    ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "build",
+			"detail": "Bundle the client and server the way the published package does",
+			"type": "npm",
+			"script": "webpack:dev",
+			"group": { "kind": "build", "isDefault": true },
+			"presentation": { "reveal": "silent", "panel": "shared" },
+			"problemMatcher": []
+		},
+		{
+			"label": "test",
+			"detail": "Unit tests. This overwrites server/out, so run build again before launching",
+			"type": "npm",
+			"script": "test:unit",
+			"group": { "kind": "test", "isDefault": true },
+			"problemMatcher": "$tsc"
+		},
+		{
+			"label": "lint",
+			"type": "npm",
+			"script": "lint",
+			"problemMatcher": "$eslint-stylish"
+		},
+		{
+			"label": "package",
+			"detail": "Build the .vsix, to install by hand with 'Install from VSIX'",
+			"type": "shell",
+			"command": "mkdir -p tmp/package && npx vsce package --out tmp/package/alex-linter-continued.vsix",
+			"problemMatcher": []
+		}
+	]
 }

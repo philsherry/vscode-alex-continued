@@ -28,7 +28,9 @@ if (!version) {
 const changelogPath = path.join(__dirname, '../..', 'CHANGELOG.md');
 const changelog = fs.readFileSync(changelogPath, 'utf8');
 const lines = changelog.split('\n');
-const startIndex = lines.findIndex((line) => line.startsWith(`## [${version}]`));
+const startIndex = lines.findIndex((line) =>
+	line.startsWith(`## [${version}]`)
+);
 
 if (startIndex === -1) {
 	console.error(`Could not find version ${version} in CHANGELOG.md`);
@@ -44,10 +46,15 @@ for (let index = startIndex + 1; index < lines.length; index += 1) {
 	}
 }
 
-const body = lines.slice(startIndex + 1, endIndex).join('\n').trim();
+const body = lines
+	.slice(startIndex + 1, endIndex)
+	.join('\n')
+	.trim();
 
 if (!body) {
-	console.error(`Version ${version} exists in CHANGELOG.md but has no release notes`);
+	console.error(
+		`Version ${version} exists in CHANGELOG.md but has no release notes`
+	);
 	process.exit(1);
 }
 

@@ -100,17 +100,17 @@ reports "disabled" under the rule ID `invalid`. In a survey of a
 321-file book (alex 9.1.0, `noBinary: true`, `profanitySureness: 1`),
 the most common triggers were:
 
-| Count | Rule ID | Typical words |
-|---:|---|---|
-| 1203 | `he-she` | he, she |
-| 966 | `invalid` | disabled, invalid |
-| 646 | `her-him` | his, him, her |
-| 266 | `just` | just |
-| 218 | `nuts` | mental, crazy, insane |
-| 202 | `add` | ADHD, ADD |
-| 88 each | `easy`, `clearly` | |
-| 84 | `simple` | |
-| 66 | `special` | special needs, differently abled |
+|   Count | Rule ID           | Typical words                    |
+| ------: | ----------------- | -------------------------------- |
+|    1203 | `he-she`          | he, she                          |
+|     966 | `invalid`         | disabled, invalid                |
+|     646 | `her-him`         | his, him, her                    |
+|     266 | `just`            | just                             |
+|     218 | `nuts`            | mental, crazy, insane            |
+|     202 | `add`             | ADHD, ADD                        |
+| 88 each | `easy`, `clearly` |                                  |
+|      84 | `simple`          |                                  |
+|      66 | `special`         | special needs, differently abled |
 
 The `he-she` and `her-him` counts are high because alex flags single
 gendered pronouns by default. The `noBinary` option makes no difference to
@@ -133,11 +133,11 @@ uses them badly. That is why per-instance suppression matters.
 
 We tested alex 9.1.0 with a sentence containing "disabled":
 
-| Input | `text()` | `markdown()` |
-|---|---|---|
-| plain | flagged | flagged |
-| `<!--alex ignore-->` first | flagged | not flagged |
-| `<!--alex ignore invalid-->` first | flagged | not flagged |
+| Input                                                           | `text()`    | `markdown()`                     |
+| --------------------------------------------------------------- | ----------- | -------------------------------- |
+| plain                                                           | flagged     | flagged                          |
+| `<!--alex ignore-->` first                                      | flagged     | not flagged                      |
+| `<!--alex ignore invalid-->` first                              | flagged     | not flagged                      |
 | `<!--alex disable invalid-->` then `<!--alex enable invalid-->` | all flagged | only text after `enable` flagged |
 
 Comment suppression works with `markdown()` and not with `text()`.
@@ -173,13 +173,13 @@ Markdown is where much of the writing this extension exists for happens,
 so we put it back. On a test document, checking the same text in each
 mode with alex 9.1.1 gave:
 
-| | `text()` | `markdown()` |
-|---|---|---|
-| Findings | 7 | 2 |
-| Words in fenced code | flagged | skipped |
-| Words in inline code | flagged | skipped |
-| Words in a link address | flagged | skipped |
-| `<!--alex ignore invalid-->` before a paragraph | flagged | not flagged |
+|                                                 | `text()` | `markdown()` |
+| ----------------------------------------------- | -------- | ------------ |
+| Findings                                        | 7        | 2            |
+| Words in fenced code                            | flagged  | skipped      |
+| Words in inline code                            | flagged  | skipped      |
+| Words in a link address                         | flagged  | skipped      |
+| `<!--alex ignore invalid-->` before a paragraph | flagged  | not flagged  |
 
 The two findings left in Markdown mode were ordinary prose. Fenced code,
 inline code, and link addresses no longer produce noise, and suppression
@@ -234,13 +234,13 @@ Alex 9.1.0 uses `unified-engine` 8.2.0 with `rcName: '.alexrc'`,
 `packageField: 'alex'` and `ignoreName: '.alexignore'`. From
 `unified-engine`'s source, the names it looks for are:
 
-| Name | Alex 9 CLI | Read here today |
-|---|---|---|
-| `.alexrc` | yes | yes |
-| `.alexrc.yml`, `.alexrc.yaml` | yes | yes |
-| `.alexrc.js` | yes | no, on purpose |
-| `.alexrc.json` | no | yes |
-| `package.json` `alex` field | yes | yes |
+| Name                          | Alex 9 CLI | Read here today |
+| ----------------------------- | ---------- | --------------- |
+| `.alexrc`                     | yes        | yes             |
+| `.alexrc.yml`, `.alexrc.yaml` | yes        | yes             |
+| `.alexrc.js`                  | yes        | no, on purpose  |
+| `.alexrc.json`                | no         | yes             |
+| `package.json` `alex` field   | yes        | yes             |
 
 Two differences from the command line need a decision, and are **Open**:
 
@@ -263,13 +263,13 @@ maintained by one author, to see what naming conventions people reach for.
 This is one person's repositories, some old or forked, not evidence about
 users in general.
 
-| Shape | Files | Examples |
-|---|---:|---|
-| `<tool>.config.<ext>` | 165 | `commitlint.config.js`, `eslint.config.js` |
-| `<tool>.<ext>` | 141 | `tsconfig.json`, `pyproject.toml` |
-| `.<tool>.<ext>` | 105 | `.markdownlint.yaml`, `.yamllint.yaml` |
-| `.<tool>rc` | 83 | `.prettierrc`, `.shellcheckrc` |
-| `.<tool>rc.<ext>` | 59 | `.lintstagedrc.json`, `.eslintrc.json` |
+| Shape                 | Files | Examples                                   |
+| --------------------- | ----: | ------------------------------------------ |
+| `<tool>.config.<ext>` |   165 | `commitlint.config.js`, `eslint.config.js` |
+| `<tool>.<ext>`        |   141 | `tsconfig.json`, `pyproject.toml`          |
+| `.<tool>.<ext>`       |   105 | `.markdownlint.yaml`, `.yamllint.yaml`     |
+| `.<tool>rc`           |    83 | `.prettierrc`, `.shellcheckrc`             |
+| `.<tool>rc.<ext>`     |    59 | `.lintstagedrc.json`, `.eslintrc.json`     |
 
 Out of 565 tool config files, 259 (45%) start with a dot, and 142 (25%)
 end in `rc`, with or without an extension.
@@ -406,15 +406,15 @@ people's writing and is summarised here, not quoted at length.
 
 ### `tlahmann/vscode-alex`
 
-| Issue | Raised by | State | What it asks | Where we stand |
-|---|---|---|---|---|
-| [#8](https://github.com/tlahmann/vscode-alex/issues/8) | @miffels | open | Support `.alexrc` / `.alexignore` | Done on a branch. |
-| [#4](https://github.com/tlahmann/vscode-alex/issues/4) | @etaiklein | closed | "Allow configuration" (a link to alex's config docs) | Closed with no reply and no change at the time. The same work as #8 covers it. |
-| [#3](https://github.com/tlahmann/vscode-alex/issues/3) | @etaiklein | open | Run on more file types (YAML, XML, JSON, JS, TS) | Planned. The client registers plain text, Markdown, and LaTeX only. |
-| [#11](https://github.com/tlahmann/vscode-alex/issues/11) | @kwurst | open | Publish to Open VSX | Planned, after a publisher ID exists. |
-| [#9](https://github.com/tlahmann/vscode-alex/issues/9) | @savage-alex | open | `master` not flagged in the editor, flagged by the CLI | Could not reproduce: see below. |
-| [#10](https://github.com/tlahmann/vscode-alex/issues/10) | @onsamyj | open | Rename the main branch to "prime" | This project's branch is `main`. No action. |
-| [#2](https://github.com/tlahmann/vscode-alex/issues/2) | @etaiklein | closed | Linter did not run | Fixed in 0.6.1, confirmed by the reporter. |
+| Issue                                                    | Raised by    | State  | What it asks                                           | Where we stand                                                                 |
+| -------------------------------------------------------- | ------------ | ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| [#8](https://github.com/tlahmann/vscode-alex/issues/8)   | @miffels     | open   | Support `.alexrc` / `.alexignore`                      | Done on a branch.                                                              |
+| [#4](https://github.com/tlahmann/vscode-alex/issues/4)   | @etaiklein   | closed | "Allow configuration" (a link to alex's config docs)   | Closed with no reply and no change at the time. The same work as #8 covers it. |
+| [#3](https://github.com/tlahmann/vscode-alex/issues/3)   | @etaiklein   | open   | Run on more file types (YAML, XML, JSON, JS, TS)       | Planned. The client registers plain text, Markdown, and LaTeX only.            |
+| [#11](https://github.com/tlahmann/vscode-alex/issues/11) | @kwurst      | open   | Publish to Open VSX                                    | Planned, after a publisher ID exists.                                          |
+| [#9](https://github.com/tlahmann/vscode-alex/issues/9)   | @savage-alex | open   | `master` not flagged in the editor, flagged by the CLI | Could not reproduce: see below.                                                |
+| [#10](https://github.com/tlahmann/vscode-alex/issues/10) | @onsamyj     | open   | Rename the main branch to "prime"                      | This project's branch is `main`. No action.                                    |
+| [#2](https://github.com/tlahmann/vscode-alex/issues/2)   | @etaiklein   | closed | Linter did not run                                     | Fixed in 0.6.1, confirmed by the reporter.                                     |
 
 Pull requests [#12](https://github.com/tlahmann/vscode-alex/pull/12) to [#14](https://github.com/tlahmann/vscode-alex/pull/14) by @Freed-Wu (coc.nvim support, publishing the server to npm,
 more alex APIs) are outside this project's scope as it stands. Merged
@@ -429,11 +429,11 @@ strategy.
 
 ### `shinnn/vscode-alex`
 
-| Issue | Raised by | State | What it asks | Where we stand |
-|---|---|---|---|---|
-| [#1](https://github.com/shinnn/vscode-alex/issues/1) | @ramblinjan | open | "The bit." wrongly flagged as a word fragment | Not reproducible: alex 9.1.0 gives no message for it. The report is from 2018, against much older code. |
-| [#4](https://github.com/shinnn/vscode-alex/issues/4) | @OmgImAlexis | open | Implement quick fixes | Already implemented upstream in 0.6.1, per the maintainer's reply on `tlahmann` #2. |
-| [#5](https://github.com/shinnn/vscode-alex/issues/5) | @melgu | open | Where is the extension on the Marketplace? | `shinnn.alex` was unpublished. Publishing this project answers it. |
+| Issue                                                | Raised by    | State | What it asks                                  | Where we stand                                                                                          |
+| ---------------------------------------------------- | ------------ | ----- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [#1](https://github.com/shinnn/vscode-alex/issues/1) | @ramblinjan  | open  | "The bit." wrongly flagged as a word fragment | Not reproducible: alex 9.1.0 gives no message for it. The report is from 2018, against much older code. |
+| [#4](https://github.com/shinnn/vscode-alex/issues/4) | @OmgImAlexis | open  | Implement quick fixes                         | Already implemented upstream in 0.6.1, per the maintainer's reply on `tlahmann` #2.                     |
+| [#5](https://github.com/shinnn/vscode-alex/issues/5) | @melgu       | open  | Where is the extension on the Marketplace?    | `shinnn.alex` was unpublished. Publishing this project answers it.                                      |
 
 Pull requests [#2](https://github.com/shinnn/vscode-alex/pull/2) (optimise an image) and [#3](https://github.com/shinnn/vscode-alex/pull/3) (use an HTTPS link to
 alexjs.com), both by @coliff, were never merged. The README's `media/screencast.gif` is

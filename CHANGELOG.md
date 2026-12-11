@@ -82,8 +82,8 @@ list them. You can find their history in the git log, and in
 
 ### Fixed
 
-- The language server no longer crashes with `Cannot read properties of
-  undefined (reading 'getText')` when a file is closed, renamed or deleted
+- The language server no longer crashes with
+  `Cannot read properties of undefined (reading 'getText')` when a file is closed, renamed or deleted
   while it is waiting to be checked. This is the crash that stops the
   extension working until VS Code is restarted.
 - Markdown and LaTeX files are checked again. The extension was only
