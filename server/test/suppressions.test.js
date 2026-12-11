@@ -1,8 +1,9 @@
 'use strict';
+const assert = require('node:assert/strict');
 // Findings are silenced by one pair of comments, with a reason. alex's own
 // comments are switched off, so there is one way to do it.
 const { test } = require('node:test');
-const assert = require('node:assert/strict');
+
 const { AlexVSCode } = require('../out/alexVSCode');
 
 const WORD = 'I miss my motherland.';
@@ -13,11 +14,11 @@ const RESUME = '<!--alex resume: fatherland-motherland-->';
 
 async function check(lines, languageId = 'markdown') {
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId, getText: () => lines.join('\n') + '\n' });
+	await linter.run({ getText: () => lines.join('\n') + '\n', languageId });
 	return linter.messages.map((m) => [m.range.start.line + 1, m.ruleId]);
 }
 const found = (line) => [line, 'fatherland-motherland'];
-const comment = (line) => [line, 'ignore-comment'];
+const comment = () => [1, 'ignore-comment'];
 
 test('ignore: with a reason, and resume:, silence what is between them', async () => {
 	assert.deepEqual(await check([IGNORE, WORD, '', WORD, RESUME, '', WORD]), [
@@ -40,30 +41,30 @@ test('only the named rule is silenced, and several can be named', async () => {
 });
 
 test('without a reason nothing is silenced, and the comment is reported', async () => {
-	assert.deepEqual(await check([BARE, WORD, RESUME]), [comment(1), found(2)]);
+	assert.deepEqual(await check([BARE, WORD, RESUME]), [comment(), found(2)]);
 	assert.deepEqual(
 		await check([
 			'<!--alex ignore: fatherland-motherland -- -->',
 			WORD,
 			RESUME,
 		]),
-		[comment(1), found(2)]
+		[comment(), found(2)]
 	);
 });
 
 test('without a resume: nothing is silenced, and the comment is reported', async () => {
-	assert.deepEqual(await check([IGNORE, WORD]), [comment(1), found(2)]);
+	assert.deepEqual(await check([IGNORE, WORD]), [comment(), found(2)]);
 });
 
 test('ignore: and resume: have to name something', async () => {
 	assert.deepEqual(await check(['<!--alex ignore: -- why-->', WORD]), [
-		comment(1),
+		comment(),
 		found(2),
 	]);
 });
 
 test('a resume: on its own is reported', async () => {
-	assert.deepEqual(await check([RESUME]), [comment(1)]);
+	assert.deepEqual(await check([RESUME]), [comment()]);
 });
 
 test('the comments alex has built in silence nothing, and are reported', async () => {
@@ -76,7 +77,7 @@ test('the comments alex has built in silence nothing, and are reported', async (
 	]) {
 		assert.deepEqual(
 			await check([`<!--alex ${old}-->`, WORD]),
-			[comment(1), found(2)],
+			[comment(), found(2)],
 			old
 		);
 	}
@@ -85,8 +86,8 @@ test('the comments alex has built in silence nothing, and are reported', async (
 test('what the report says can be read aloud, and says what to write', async () => {
 	const linter = new AlexVSCode({});
 	await linter.run({
-		languageId: 'markdown',
 		getText: () => '<!--alex disable fatherland-motherland-->\n',
+		languageId: 'markdown',
 	});
 	assert.equal(
 		linter.messages[0].message.result,
@@ -109,9 +110,8 @@ test('comments shown as code are neither obeyed nor reported', async () => {
 
 test('plain text has no comments to obey or report', async () => {
 	const lines = ['<!--alex ignore: x-->', 'The master.'];
-	const found = (await check(lines, 'plaintext')).map((f) => f[0]);
+	const findings = await check(lines, 'plaintext');
+	const found = findings.map((f) => f[0]);
 	assert.ok(found.includes(2));
-	assert.ok(
-		!(await check(lines, 'plaintext')).some((f) => f[1] === 'ignore-comment')
-	);
+	assert.ok(findings.every((f) => f[1] !== 'ignore-comment'));
 });

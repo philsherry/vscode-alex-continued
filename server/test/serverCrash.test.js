@@ -8,18 +8,52 @@
 // real server, so it catches a break in how the pieces fit together.
 // `npm run test:unit` builds `server/out` first.
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
+const test = require('node:test');
 
 const serverPath = path.join(__dirname, '..', 'out', 'server.js');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SETTINGS = {
-	strategy: 'onType',
 	noBinary: false,
 	profanitySureness: 'maybe',
+	strategy: 'onType',
 };
+
+async function initialize(editor) {
+	const result = await Promise.race([
+		editor.request('initialize', {
+			capabilities: {
+				workspace: { configuration: true, workspaceFolders: true },
+			},
+			processId: process.pid,
+			rootUri: null,
+		}),
+		sleep(10_000).then(() => 'timeout'),
+	]);
+	assert.notEqual(
+		result,
+		'timeout',
+		'no reply to initialize. stderr: ' + editor.stderr.slice(-600)
+	);
+	editor.notify('initialized', {});
+	await sleep(300);
+}
+
+async function shutdown(editor) {
+	if (editor.exited) {
+		return 'already exited';
+	}
+	const reply = await Promise.race([
+		editor.request('shutdown', null).then(() => 'ok'),
+		sleep(3000).then(() => 'timeout'),
+	]);
+	editor.notify('exit', null);
+	await sleep(200);
+	editor.child.kill();
+	return reply;
+}
 
 // A minimal editor: speaks JSON-RPC to the server and answers its questions.
 function startEditor() {
@@ -28,11 +62,11 @@ function startEditor() {
 	});
 	const editor = {
 		child,
-		stderr: '',
 		exited: null,
-		published: [],
 		heldConfigRequests: [],
 		holdConfig: true,
+		published: [],
+		stderr: '',
 	};
 	let nextId = 1;
 	const pending = new Map();
@@ -59,7 +93,9 @@ function startEditor() {
 	editor.notify = (method, params) => send({ method, params });
 	editor.releaseConfig = () => {
 		editor.holdConfig = false;
-		editor.heldConfigRequests.splice(0).forEach(answerConfig);
+		for (const held of editor.heldConfigRequests.splice(0)) {
+			answerConfig(held);
+		}
 	};
 
 	child.stderr.on('data', (data) => {
@@ -72,7 +108,7 @@ function startEditor() {
 		buffer = Buffer.concat([buffer, chunk]);
 		for (;;) {
 			const headerEnd = buffer.indexOf('\r\n\r\n');
-			if (headerEnd < 0) {
+			if (headerEnd === -1) {
 				return;
 			}
 			const length = Number(
@@ -110,40 +146,6 @@ function startEditor() {
 	return editor;
 }
 
-async function initialize(editor) {
-	const result = await Promise.race([
-		editor.request('initialize', {
-			processId: process.pid,
-			rootUri: null,
-			capabilities: {
-				workspace: { configuration: true, workspaceFolders: true },
-			},
-		}),
-		sleep(10000).then(() => 'timeout'),
-	]);
-	assert.notEqual(
-		result,
-		'timeout',
-		'no reply to initialize. stderr: ' + editor.stderr.slice(-600)
-	);
-	editor.notify('initialized', {});
-	await sleep(300);
-}
-
-async function shutdown(editor) {
-	if (editor.exited) {
-		return 'already exited';
-	}
-	const reply = await Promise.race([
-		editor.request('shutdown', null).then(() => 'ok'),
-		sleep(3000).then(() => 'timeout'),
-	]);
-	editor.notify('exit', null);
-	await sleep(200);
-	editor.child.kill();
-	return reply;
-}
-
 test('the server survives a file closed while its lint was queued', async () => {
 	const editor = startEditor();
 	try {
@@ -153,17 +155,17 @@ test('the server survives a file closed while its lint was queued', async () => 
 		// A lint starts and waits on the editor for settings...
 		editor.notify('textDocument/didOpen', {
 			textDocument: {
-				uri,
 				languageId: 'markdown',
-				version: 1,
 				text: 'He is an addict.',
+				uri,
+				version: 1,
 			},
 		});
 		await sleep(200);
 		// ...a second lint is queued behind it...
 		editor.notify('textDocument/didChange', {
-			textDocument: { uri, version: 2 },
 			contentChanges: [{ text: 'She is an addict.' }],
+			textDocument: { uri, version: 2 },
 		});
 		await sleep(200);
 		// ...and the file is closed before the queued lint can run.
@@ -194,19 +196,19 @@ test('the server still lints a file after that sequence', async () => {
 
 		editor.notify('textDocument/didOpen', {
 			textDocument: {
-				uri,
 				languageId: 'markdown',
-				version: 1,
 				text: 'He is an addict.',
+				uri,
+				version: 1,
 			},
 		});
 		editor.notify('textDocument/didClose', { textDocument: { uri } });
 		editor.notify('textDocument/didOpen', {
 			textDocument: {
-				uri: 'file:///project/again.md',
 				languageId: 'markdown',
-				version: 1,
 				text: 'Disabled people wrote this.',
+				uri: 'file:///project/again.md',
+				version: 1,
 			},
 		});
 		await sleep(2000);
@@ -218,7 +220,7 @@ test('the server still lints a file after that sequence', async () => {
 		);
 		assert.ok(published.length > 0, 'nothing was published for again.md');
 		assert.deepEqual(
-			published[published.length - 1].diagnostics.map((d) => d.code),
+			published.at(-1).diagnostics.map((d) => d.code),
 			['invalid']
 		);
 	} finally {

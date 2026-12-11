@@ -66,16 +66,23 @@ export class DocumentManager {
 	}
 	// Commands execution
 	async executeCommand(params: any) {
-		if (params.command === 'alex-linter.lint') {
-			const document: TextDocument = this.getDocumentFromUri(
-				this.currentTextDocumentUri
-			)!;
-			await this.validateTextDocument(document);
-		} else if (params.command === 'alex-linter.quickFix') {
-			const [diagnostic, textDocumentUri, value] = params.arguments!;
-			await applyQuickFixes(diagnostic, textDocumentUri, value, this);
-		} else if (params.command === 'alex-linter.insertIgnore') {
-			await applyIgnore(params.arguments!, this);
+		switch (params.command) {
+			case 'alex-linter.insertIgnore': {
+				await applyIgnore(params.arguments!, this);
+				break;
+			}
+			case 'alex-linter.lint': {
+				const document: TextDocument = this.getDocumentFromUri(
+					this.currentTextDocumentUri
+				)!;
+				await this.validateTextDocument(document);
+				break;
+			}
+			case 'alex-linter.quickFix': {
+				const [diagnostic, textDocumentUri, value] = params.arguments!;
+				await applyQuickFixes(diagnostic, textDocumentUri, value, this);
+				break;
+			}
 		}
 	}
 
@@ -95,9 +102,9 @@ export class DocumentManager {
 	}
 
 	// Return TextDocument from uri
-	getDocumentFromUri(docUri: string, setCurrent = false): TextDocument {
+	getDocumentFromUri(docUri: string, isCurrent = false): TextDocument {
 		const textDocument = this.documents.get(docUri)!;
-		if (setCurrent) {
+		if (isCurrent) {
 			this.setCurrentDocumentUri(docUri);
 		}
 		return textDocument;
@@ -124,7 +131,7 @@ export class DocumentManager {
 
 	// Split source string into array of lines
 	getTextDocumentLines(textDocument: TextDocument) {
-		return textDocument.getText().replace(/\r?\n/g, '\r\n').split('\r\n');
+		return textDocument.getText().replaceAll(/\r?\n/g, '\r\n').split('\r\n');
 	}
 
 	// If document has been updated during an operation, get its most recent state
@@ -136,7 +143,7 @@ export class DocumentManager {
 	async removeDiagnostics(
 		diagnosticsToRemove: Diagnostic[],
 		textDocumentUri: string,
-		removeAll?: boolean,
+		isRemovingAll?: boolean,
 		recalculateRangeLinePos?: number
 	) {
 		let docDiagnostics: Diagnostic[] =
@@ -144,19 +151,20 @@ export class DocumentManager {
 		for (const diagnosticToRemove of diagnosticsToRemove) {
 			// Keep only diagnostics not matching diagnosticToRemove ()
 			const diagnosticCodeNarcCode = (diagnosticToRemove.code as string).split(
-				'-'
+				'-',
+				1
 			)[0];
 			docDiagnostics = docDiagnostics?.filter((diag) =>
-				removeAll
-					? (diag.code as string).split('-')[0] !== diagnosticCodeNarcCode
+				isRemovingAll
+					? (diag.code as string).split('-', 1)[0] !== diagnosticCodeNarcCode
 					: diag.code !== diagnosticToRemove.code
 			);
 			// Recalculate diagnostic ranges if line number has changed
 			if (recalculateRangeLinePos || recalculateRangeLinePos === 0) {
 				docDiagnostics = docDiagnostics?.map((diag) => {
 					if (diag?.range?.start?.line >= recalculateRangeLinePos) {
-						diag.range.start.line = diag.range.start.line + 1;
-						diag.range.end.line = diag.range.end.line + 1;
+						diag.range.start.line += 1;
+						diag.range.end.line += 1;
 					}
 					return diag;
 				});
@@ -214,7 +222,7 @@ export class DocumentManager {
 	// Validate a text document by calling linter
 	async validateTextDocument(
 		textDocument: TextDocument,
-		opts: any = undefined
+		opts?: any
 	): Promise<TextEdit[]> {
 		// Remove duplicates in queue ( ref: https://stackoverflow.com/a/56757215/7113625 )
 		this.queuedLints = this.queuedLints.filter(
@@ -226,7 +234,7 @@ export class DocumentManager {
 			(currLinted) => currLinted.uri === textDocument.uri
 		);
 		// Current document is not already linted, let's lint it now !
-		if (currentlyLintDocPos < 0) {
+		if (currentlyLintDocPos === -1) {
 			// Add current lint in currentlyLinted
 			this.currentlyLinted.push({ options: opts, uri: textDocument.uri });
 			const res = await executeLinter(textDocument, this, opts);
@@ -242,19 +250,17 @@ export class DocumentManager {
 				(queuedItem) => queuedItem.uri === textDocument.uri
 			);
 			// There is another lint in queue for the same file: process it
-			if (indexNextInQueue > -1) {
+			if (indexNextInQueue !== -1) {
 				const lintToProcess = this.queuedLints[indexNextInQueue];
 				this.queuedLints.splice(indexNextInQueue, 1);
 				// console.log(`Run queued lint for ${ textDocument.uri } (${ JSON.stringify(lintToProcess.options || '{}') })`);
 				return await this.validateTextDocument(textDocument, lintToProcess);
-			} else {
-				return res;
 			}
-		} else {
-			// This file is already linted: add lint in queue , it will be processed when the response will arrive
-			this.queuedLints.push({ options: opts, uri: textDocument.uri });
-			// console.log(`${ textDocument.uri } is already being linted: add request in queue`);
-			return Promise.resolve([]);
+			return res;
 		}
+		// This file is already linted: add lint in queue , it will be processed when the response will arrive
+		this.queuedLints.push({ options: opts, uri: textDocument.uri });
+		// console.log(`${ textDocument.uri } is already being linted: add request in queue`);
+		return [];
 	}
 }

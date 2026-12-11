@@ -1,6 +1,7 @@
 'use strict';
-const { test } = require('node:test');
 const assert = require('node:assert/strict');
+const { test } = require('node:test');
+
 const { reasonProblem } = require('../out/reason');
 
 test('a reason must say something, and must not end the comment', () => {

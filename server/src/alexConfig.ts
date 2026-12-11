@@ -1,31 +1,43 @@
-import * as fs from 'fs';
 import ignore from 'ignore';
 import * as yaml from 'js-yaml';
-import * as path from 'path';
-import { fileURLToPath } from 'url';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
- * Project-level Alex configuration, found the same way the Alex CLI finds it:
- * the nearest `.alexrc`, `.alexrc.json`, `.alexrc.yml`, `.alexrc.yaml` or
- * `alex` key in `package.json`, and the nearest `.alexignore`, walking up
- * from the file being linted.
- *
- * `.alexrc.js` is deliberately not supported: loading it would run
- * arbitrary code from the workspace.
- */
+Project-level Alex configuration, found the same way the Alex CLI finds it:
+the nearest `.alexrc`, `.alexrc.json`, `.alexrc.yml`, `.alexrc.yaml` or
+`alex` key in `package.json`, and the nearest `.alexignore`, walking up
+from the file being linted.
+
+`.alexrc.js` is deliberately not supported: loading it would run
+arbitrary code from the workspace.
+*/
 
 export interface ProjectConfig {
-	/** Path of the config file that supplied the options, if any. */
+	/**
+	Path of the config file that supplied the options, if any.
+	*/
 	configPath?: string;
-	/** A problem reading or parsing a config file, for logging. */
+	/**
+	A problem reading or parsing a config file, for logging.
+	*/
 	error?: string;
-	/** True if a `.alexignore` file excludes this document. */
+	/**
+	True if a `.alexignore` file excludes this document.
+	*/
 	ignored: boolean;
-	/** Path of the `.alexignore` that applied, if any. */
+	/**
+	Path of the `.alexignore` that applied, if any.
+	*/
 	ignorePath?: string;
-	/** Options read from the config file; empty if none was found. */
+	/**
+	Options read from the config file; empty if none was found.
+	*/
 	options: Record<string, unknown>;
-	/** A JavaScript config file that was found but not run, so the user can be told. */
+	/**
+	A JavaScript config file that was found but not run, so the user can be told.
+	*/
 	skippedPath?: string;
 }
 
@@ -74,7 +86,9 @@ export function loadProjectConfig(documentUri: string): ProjectConfig {
 	return result;
 }
 
-/** Find the nearest config file, starting at `dir` and walking up. */
+/**
+Find the nearest config file, starting at `dir` and walking up.
+*/
 function findConfig(dir: string): Found & { skippedPath?: string } {
 	let skippedPath: string | undefined;
 	for (let current = dir; ; current = path.dirname(current)) {
@@ -92,7 +106,9 @@ function findConfig(dir: string): Found & { skippedPath?: string } {
 	}
 }
 
-/** Find the nearest `.alexignore`, starting at `dir` and walking up. */
+/**
+Find the nearest `.alexignore`, starting at `dir` and walking up.
+*/
 function findIgnore(dir: string): undefined | { file: string; source: string } {
 	for (let current = dir; ; current = path.dirname(current)) {
 		const file = path.join(current, IGNORE_NAME);
@@ -106,7 +122,9 @@ function findIgnore(dir: string): undefined | { file: string; source: string } {
 	}
 }
 
-/** The `alex` field of this folder's `package.json`, if it has one. */
+/**
+The `alex` field of this folder's `package.json`, if it has one.
+*/
 function fromPackageJson(dir: string): Found | undefined {
 	const file = path.join(dir, 'package.json');
 	const source = readIfFile(file);
@@ -123,7 +141,9 @@ function fromPackageJson(dir: string): Found | undefined {
 	}
 }
 
-/** The config in this folder's own `.alexrc` file, if it has one. */
+/**
+The config in this folder's own `.alexrc` file, if it has one.
+*/
 function fromRcFile(dir: string): Found | undefined {
 	for (const name of RC_NAMES) {
 		const file = path.join(dir, name);
@@ -131,10 +151,10 @@ function fromRcFile(dir: string): Found | undefined {
 		if (source !== undefined) {
 			try {
 				return { configPath: file, options: parseConfig(file, source) };
-			} catch (e) {
+			} catch (error) {
 				return {
 					configPath: file,
-					error: `${file}: ${(e as Error).message}`,
+					error: `${file}: ${(error as Error).message}`,
 					options: {},
 				};
 			}
@@ -146,11 +166,11 @@ function fromRcFile(dir: string): Found | undefined {
 function parseConfig(file: string, source: string): Record<string, unknown> {
 	// YAML is a superset of JSON, so one parser covers every supported name.
 	const parsed = yaml.safeLoad(source, { filename: file });
-	if (parsed === undefined || parsed === null) {
+	if (parsed == null) {
 		return {};
 	}
 	if (typeof parsed !== 'object' || Array.isArray(parsed)) {
-		throw new Error('expected a mapping of options');
+		throw new TypeError('expected a mapping of options');
 	}
 	return parsed as Record<string, unknown>;
 }

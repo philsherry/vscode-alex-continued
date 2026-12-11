@@ -8,21 +8,29 @@ function fakeDocManager({ upToDate }) {
 		(name, result) =>
 		(...args) => {
 			calls.push(name);
-			return result === undefined
-				? undefined
-				: typeof result === 'function'
-					? result(...args)
-					: result;
+			return typeof result === 'function' ? result(...args) : result;
 		};
 	return Object.assign(manager, {
 		calls,
-		getUpToDateTextDocument: () => upToDate,
-		resetDiagnostics: record('resetDiagnostics', Promise.resolve()),
-		getNewTaskId: record('getNewTaskId', 1),
+		connection: {
+			sendNotification: record('sendNotification'),
+			window: {
+				showWarningMessage: (message) => {
+					manager.warnings.push(message);
+					return Promise.resolve();
+				},
+			},
+			workspace: {
+				applyEdit: record('applyEdit', Promise.resolve({ applied: true })),
+			},
+		},
 		getDocumentSettings: record(
 			'getDocumentSettings',
 			Promise.resolve({ profanitySureness: 'maybe' })
 		),
+		getNewTaskId: record('getNewTaskId', 1),
+		getUpToDateTextDocument: () => upToDate,
+		resetDiagnostics: record('resetDiagnostics', Promise.resolve()),
 		setDocLinter: record('setDocLinter'),
 		setDocQuickFixes: record('setDocQuickFixes', (_uri, fixes) => {
 			manager.quickFixes = fixes;
@@ -32,18 +40,6 @@ function fakeDocManager({ upToDate }) {
 			manager.diagnostics = diagnostics;
 			return Promise.resolve();
 		}),
-		connection: {
-			sendNotification: record('sendNotification'),
-			window: {
-				showWarningMessage: (message) => {
-					manager.warnings.push(message);
-					return Promise.resolve(undefined);
-				},
-			},
-			workspace: {
-				applyEdit: record('applyEdit', Promise.resolve({ applied: true })),
-			},
-		},
 	});
 }
 

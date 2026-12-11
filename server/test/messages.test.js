@@ -1,15 +1,16 @@
 'use strict';
+const assert = require('node:assert/strict');
 // Screen readers can read a backtick aloud, so messages use plain quotes.
 const { test } = require('node:test');
-const assert = require('node:assert/strict');
+
 const { AlexVSCode } = require('../out/alexVSCode');
 const { quickFixLabel } = require('../out/codeActions');
 
 test('findings quote words without backticks, and keep their replacements', async () => {
 	const linter = new AlexVSCode({});
 	await linter.run({
-		languageId: 'plaintext',
 		getText: () => 'He is a fireman.\n',
+		languageId: 'plaintext',
 	});
 	const messages = linter.messages.map((m) => m.message);
 	assert.ok(messages.length > 0);
@@ -29,8 +30,8 @@ test('a quick fix is labelled without backticks', () => {
 test('every finding ends as a sentence, with one full stop', async () => {
 	const linter = new AlexVSCode({});
 	await linter.run({
-		languageId: 'plaintext',
 		getText: () => 'He is a fireman. The butthole is crazy.\n',
+		languageId: 'plaintext',
 	});
 	assert.ok(linter.messages.length > 1);
 	for (const { message } of linter.messages) {

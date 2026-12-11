@@ -4,9 +4,9 @@ import {
 	CodeActionParams,
 	Diagnostic,
 	NotificationType,
-	TextDocument,
 	TextEdit,
 } from 'vscode-languageserver';
+import { TextDocument } from 'vscode-languageserver-textdocument';
 
 import { applyTextDocumentEditOnWorkspace } from './clientUtils';
 import { DocumentManager } from './DocumentManager';
@@ -59,10 +59,7 @@ export async function applyIgnore(
 	}
 	const text = textDocument.getText();
 	const lines = text.split(/\r?\n/);
-	const matches = lines.reduce<number[]>(
-		(found, l, i) => (l === lineText ? [...found, i] : found),
-		[]
-	);
+	const matches = lines.flatMap((l, i) => (l === lineText ? i : []));
 	const onlyMatch = matches.length === 1 ? matches[0] : undefined;
 	const target = lines[line] === lineText ? line : onlyMatch;
 	const insertions =
@@ -93,7 +90,7 @@ export async function applyQuickFixes(
 		console.warn('Warning: no diagnostics set');
 		return;
 	}
-	if (edits === null || edits === '') {
+	if (edits == null || edits === '') {
 		console.warn('Warning: no edits set');
 		return;
 	}
@@ -125,7 +122,7 @@ export async function applyQuickFixesInFile(
 ) {
 	const textDocument: TextDocument =
 		docManager.getDocumentFromUri(textDocumentUri);
-	const fixRules = (diagnostics[0].code as string).split('-')[0];
+	const fixRules = (diagnostics[0].code as string).split('-', 1)[0];
 	// console.log(`Request apply QuickFixes in file for all ${ fixRules } error in ${ textDocumentUri }`);
 	await docManager.validateTextDocument(textDocument, {
 		fix: true,
@@ -150,8 +147,8 @@ export function provideIgnoreCodeActions(
 		const name = String(diagnostic.code);
 		const line = diagnostic.range.start.line;
 		if (
-			diagnostic.source !== 'alexLinter' ||
 			name === 'ignore-comment' ||
+			diagnostic.source !== 'alexLinter' ||
 			offered.has(`${name}@${line}`)
 		) {
 			continue;
@@ -182,24 +179,14 @@ export function provideIgnoreCodeActions(
 	return codeActions;
 }
 
-/**
- * Provide quickfixes for a piece of code *
- * @export
- * @param {TextDocument} textDocument
- * @param {CodeActionParams} parms
- * @returns {CodeAction[]}
- */
+// Provide quick fixes for a piece of code
 export function provideQuickFixCodeActions(
 	textDocument: TextDocument,
 	codeActionParams: CodeActionParams,
 	docQuickFixes: any
 ): CodeAction[] {
 	const diagnostics = codeActionParams.context.diagnostics;
-	if (
-		diagnostics === null ||
-		diagnostics === undefined ||
-		diagnostics.length === 0
-	) {
+	if (!diagnostics?.length) {
 		return [];
 	}
 	const quickFixCodeActions: CodeAction[] = [];
@@ -210,15 +197,14 @@ export function provideQuickFixCodeActions(
 			diagnostic.range,
 			diagnostic.message
 		);
-		if (docQuickFixes && docQuickFixes[fixKey]) {
-			for (const quickFix of docQuickFixes[fixKey]) {
-				const codeActions = createQuickFixCodeActions(
-					diagnostic,
-					quickFix,
-					textDocument.uri
-				);
-				quickFixCodeActions.push(...codeActions);
-			}
+		const quickFixes = docQuickFixes?.[fixKey] ?? [];
+		for (const quickFix of quickFixes) {
+			const codeActions = createQuickFixCodeActions(
+				diagnostic,
+				quickFix,
+				textDocument.uri
+			);
+			quickFixCodeActions.push(...codeActions);
 		}
 	}
 	// console.log(`Provided ${ quickFixCodeActions.length } codeActions for ${ textDocument.uri }`);

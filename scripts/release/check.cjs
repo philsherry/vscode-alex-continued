@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * check.cjs: confirm the release metadata agrees before tagging.
- *
- * Checks that the first versioned heading in CHANGELOG.md matches the version
- * in package.json, carries a date, and has a body. The release workflow runs
- * this before it tags, and `npm run release:check` runs it locally.
- *
- * Plain CommonJS, so it runs with `node` alone.
- */
+check.cjs: confirm the release metadata agrees before tagging.
+
+Checks that the first versioned heading in CHANGELOG.md matches the version
+in package.json, carries a date, and has a body. The release workflow runs
+this before it tags, and `npm run release:check` runs it locally.
+
+Plain CommonJS, so it runs with `node` alone.
+*/
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -29,7 +29,7 @@ if (headingIndex === -1) {
 	);
 } else {
 	const heading = lines[headingIndex];
-	const match = /^## \[(\d+\.\d+\.\d+[^\]]*)\] - (\d{4}-\d{2}-\d{2})$/.exec(
+	const match = /^## \[(\d+\.\d+\.\d[^\]]*)\] - \d{4}-\d{2}-\d{2}$/.exec(
 		heading
 	);
 	if (!match) {
@@ -59,7 +59,7 @@ if (headingIndex === -1) {
 	}
 }
 
-if (problems.length) {
+if (problems.length > 0) {
 	for (const problem of problems) {
 		console.error(`release check: ${problem}`);
 	}

@@ -10,13 +10,12 @@
 // These run against the compiled output, so build first (`npm run test:unit`
 // does that).
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
+const test = require('node:test');
 const { TextDocument } = require('vscode-languageserver-textdocument');
 
-const { executeLinter } = require('../out/linter');
 const { applyTextDocumentEditOnWorkspace } = require('../out/clientUtils');
-
+const { executeLinter } = require('../out/linter');
 const { fakeDocManager } = require('./fakeDocManager');
 
 const queued = TextDocument.create(
@@ -66,8 +65,8 @@ test('executeLinter: control, a document that is still open is linted', async ()
 test('applyTextDocumentEditOnWorkspace: a document that has gone applies no edit', async () => {
 	const docManager = fakeDocManager({ upToDate: undefined });
 	const diagnostic = {
-		range: { start: { line: 0, character: 0 }, end: { line: 0, character: 2 } },
 		message: 'x',
+		range: { end: { character: 2, line: 0 }, start: { character: 0, line: 0 } },
 	};
 
 	await assert.doesNotReject(() =>
@@ -83,8 +82,8 @@ test('applyTextDocumentEditOnWorkspace: a document that has gone applies no edit
 test('applyTextDocumentEditOnWorkspace: control, an open document gets its edit', async () => {
 	const docManager = fakeDocManager({ upToDate: queued });
 	const diagnostic = {
-		range: { start: { line: 0, character: 0 }, end: { line: 0, character: 2 } },
 		message: 'x',
+		range: { end: { character: 2, line: 0 }, start: { character: 0, line: 0 } },
 	};
 
 	await applyTextDocumentEditOnWorkspace(
@@ -111,10 +110,10 @@ test("a diagnostic shows alex's rule ID, which is what goes in an allow list", a
 
 	await executeLinter(doc, docManager);
 
-	const codes = docManager.diagnostics.map((d) => d.code).sort();
+	const codes = docManager.diagnostics.map((d) => d.code);
 	assert.ok(
 		['addict', 'he-she', 'invalid'].every((id) => codes.includes(id)),
-		codes.join()
+		codes.join(',')
 	);
 	assert.ok(codes.every((code) => !String(code).startsWith('alexLintError')));
 });
@@ -136,9 +135,9 @@ test('quick fixes stay with their own finding when one rule fires twice', async 
 		provideQuickFixCodeActions(
 			doc,
 			{
-				textDocument: { uri: doc.uri },
-				range: d.range,
 				context: { diagnostics: [d] },
+				range: d.range,
+				textDocument: { uri: doc.uri },
 			},
 			fixes
 		);

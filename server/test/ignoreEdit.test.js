@@ -1,9 +1,10 @@
 'use strict';
+const assert = require('node:assert/strict');
 // Where the quick fixes put the comments that silence a finding.
 const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { ignoreEdits } = require('../out/ignoreEdit');
+
 const { AlexVSCode } = require('../out/alexVSCode');
+const { ignoreEdits } = require('../out/ignoreEdit');
 
 const NAME = 'fatherland-motherland';
 const WORD = 'I miss my motherland.';
@@ -13,7 +14,7 @@ const RESUME = `<!--alex resume: ${NAME}-->`;
 // Apply the insertions from the bottom up, so earlier positions still hold
 function apply(text, edits) {
 	const lines = text.split('\n');
-	for (const { line, character, newText } of [...edits].reverse()) {
+	for (const { character, line, newText } of edits.toReversed()) {
 		const offset =
 			lines.slice(0, line).join('\n').length + (line ? 1 : 0) + character;
 		const whole = lines.join('\n');
@@ -31,7 +32,7 @@ const fix = (text, line, scope = 'here') => {
 };
 async function findings(text) {
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId: 'markdown', getText: () => text });
+	await linter.run({ getText: () => text, languageId: 'markdown' });
 	return linter.messages.map((m) => m.ruleId);
 }
 

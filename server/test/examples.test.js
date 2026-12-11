@@ -3,16 +3,16 @@
 // The sample projects in examples/ are what the README and the hand-test
 // instructions point people at, so they have to do what they say.
 
-const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const test = require('node:test');
 const { pathToFileURL } = require('node:url');
 const { TextDocument } = require('vscode-languageserver-textdocument');
 
+const { AlexVSCode } = require('../out/alexVSCode');
 const { executeLinter } = require('../out/linter');
 const { fakeDocManager } = require('./fakeDocManager');
-const { AlexVSCode } = require('../out/alexVSCode');
 
 const EXAMPLE = path.join(__dirname, '..', '..', 'examples', 'project-config');
 
@@ -49,7 +49,7 @@ test('example.md: the comments work, and only silence what is between them', asy
 	const file = path.join(__dirname, '..', '..', 'example.md');
 	const source = fs.readFileSync(file, 'utf8');
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId: 'markdown', getText: () => source });
+	await linter.run({ getText: () => source, languageId: 'markdown' });
 	const rules = linter.messages.map((m) => m.ruleId);
 	assert.ok(
 		!rules.includes('ignore-comment'),
@@ -60,5 +60,5 @@ test('example.md: the comments work, and only silence what is between them', asy
 		.filter((m) => m.ruleId === 'fatherland-motherland')
 		.map((m) => source.split('\n')[m.range.start.line]);
 	assert.equal(flagged.length, 3);
-	assert.ok(!flagged.some((line) => line.startsWith('Between the comments')));
+	assert.ok(flagged.every((line) => !line.startsWith('Between the comments')));
 });

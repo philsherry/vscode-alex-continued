@@ -7,8 +7,9 @@
 
 'use strict';
 
+const path = require('node:path');
+
 const withDefaults = require('../webpack.config');
-const path = require('path');
 
 module.exports = withDefaults({
 	context: path.join(__dirname),

@@ -1,4 +1,4 @@
-import * as path from 'path';
+import * as path from 'node:path';
 import {
 	commands,
 	ExtensionContext,
@@ -108,7 +108,9 @@ export function activate(context: ExtensionContext) {
 		)
 	);
 
-	// Start the client. This will also launch the server
+	// Start the client. This will also launch the server. It comes after the
+	// command, so the command is still disposed of if starting fails
+	// eslint-disable-next-line unicorn/prefer-single-call -- the order matters
 	context.subscriptions.push(client.start());
 }
 
