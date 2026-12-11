@@ -17,3 +17,14 @@ test('each strategy is described as what it does', () => {
 	assert.match(describes('onType'), /while typing/);
 	assert.match(describes('onSave'), /when saving/);
 });
+
+// Older VS Code ships a Node that no longer gets security fixes
+test('the oldest supported VS Code is 1.123, everywhere', () => {
+	assert.equal(manifest.engines.vscode, '^1.123.0');
+	assert.equal(require('../../client/package.json').engines.vscode, '^1.123.0');
+	for (const folder of ['client', 'server']) {
+		const { devDependencies } = require(`../../${folder}/package.json`);
+		// no 1.123 types were published
+		assert.equal(devDependencies['@types/vscode'], '~1.120.0', folder);
+	}
+});

@@ -90,10 +90,10 @@ for new versions automatically and find out when something breaks.
   now. When the oldest supported release reaches end of life, the bound
   moves up in an ordinary pull request. Extension users are not affected,
   because VS Code ships its own Node.
-- **VS Code:** the engine is currently `^1.47.0`, from 2020. In stage 3
-  it moves to the oldest release from the previous twelve months, and
-  after that we keep to that rule. Newer VS Code releases need nothing
-  from us, as the engine is a lower bound.
+- **VS Code:** the engine is `^1.123.0`, the first release that ships Node
+  24. The oldest release we support is never more than twelve months old,
+  and never ships a Node that has reached end of life. Newer VS Code
+  releases need nothing from us, as the engine is a lower bound.
 - **New versions arrive without us:** continuous integration builds and
   tests on the oldest supported Node, the current long-term release, and
   the newest release, and a weekly scheduled run uses the newest one so a
@@ -176,8 +176,8 @@ it.
 - [x] Add a regression test for the crash, and check it fails without the
       fix.
 - [x] Drop the old Node versions straight away: `engines.node` is
-      `>=22`, and the `vscode` engine is `^1.52.0`, which is what
-      `vscode-languageclient` 7 needs. The old `^1.47.0` promised versions
+      `>=22`, and the `vscode` engine was set to `^1.52.0`, which is
+      what `vscode-languageclient` 7 needs (it has since moved up). The old `^1.47.0` promised versions
       that could not run the extension. The server's `"node": "*"` was
       removed. There is no `.nvmrc` or `.node-version` file: `engines` is
       the contract and continuous integration tests the range, so no minor
@@ -376,7 +376,8 @@ Each of these is a separate pull request.
 - [x] TypeScript, `@types/node`, ESLint, and typescript-eslint, moved to
       [stage 1b](#stage-1b-ground-rules-for-contributors) because the lint
       rules depend on them.
-- [ ] Raise the VS Code engine, and update the language server libraries.
+- [x] Raise the VS Code engine.
+- [ ] Update the language server libraries.
 - [ ] Trial alex 11, or dropping the `alex` package and using its rule
       libraries directly. Alex 11 is ESM-only and sits on older rule
       libraries than exist, so the trial may reject it. The options are in

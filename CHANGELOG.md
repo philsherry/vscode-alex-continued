@@ -10,14 +10,15 @@ list them. You can find their history in the git log, and in
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** the extension now needs VS Code 1.123 or newer, the first release to ship Node.js 24. If your VS Code is older, you stay on 0.8.0. Update VS Code to get newer releases.
+- Added keywords, so the extension is easier to find.
+
 ### Fixed
 
 - The descriptions of the `onSave` and `onType` options for `alex-linter.strategy` were the wrong way round.
 - The `alex-linter.profanitySureness` descriptions now say "warning", not "waring".
-
-### Changed
-
-- Added keywords, so the extension is easier to find.
 
 ## [0.8.0] - 2026-12-10
 
