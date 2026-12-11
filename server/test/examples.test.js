@@ -18,13 +18,21 @@ const EXAMPLE = path.join(__dirname, '..', '..', 'examples', 'project-config');
 
 async function lint(relative) {
 	const file = path.join(EXAMPLE, relative);
-	const document = TextDocument.create(pathToFileURL(file).href, 'markdown', 1, fs.readFileSync(file, 'utf8'));
+	const document = TextDocument.create(
+		pathToFileURL(file).href,
+		'markdown',
+		1,
+		fs.readFileSync(file, 'utf8')
+	);
 	const docManager = fakeDocManager({ upToDate: document });
 	// The VS Code setting is the loosest, so the project file has to be what
 	// changes the result.
-	docManager.getDocumentSettings = () => Promise.resolve({ profanitySureness: 'unlikely' });
+	docManager.getDocumentSettings = () =>
+		Promise.resolve({ profanitySureness: 'unlikely' });
 	await executeLinter(document, docManager);
-	return (docManager.calls.diagnostics || []).map((d) => (d.message.match(/"([^"]+)"/) || [])[1]);
+	return (docManager.calls.diagnostics || []).map(
+		(d) => (d.message.match(/"([^"]+)"/) || [])[1]
+	);
 }
 
 test('project-config/notes.md: the allowed rule is quiet and others still flag', async () => {
@@ -43,9 +51,13 @@ test('example.md: the comments work, and only silence what is between them', asy
 	const linter = new AlexVSCode({});
 	await linter.run({ languageId: 'markdown', getText: () => source });
 	const rules = linter.messages.map((m) => m.ruleId);
-	assert.ok(!rules.includes('ignore-comment'), 'no comment in the example is broken');
+	assert.ok(
+		!rules.includes('ignore-comment'),
+		'no comment in the example is broken'
+	);
 	// Flagged: the first paragraph, and before and after the comments
-	const flagged = linter.messages.filter((m) => m.ruleId === 'fatherland-motherland')
+	const flagged = linter.messages
+		.filter((m) => m.ruleId === 'fatherland-motherland')
 		.map((m) => source.split('\n')[m.range.start.line]);
 	assert.equal(flagged.length, 3);
 	assert.ok(!flagged.some((line) => line.startsWith('Between the comments')));

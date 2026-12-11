@@ -1,57 +1,48 @@
 // A launch configuration that compiles the extension and then opens it inside a new window
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "extensionHost",
-            "request": "launch",
-            "name": "Launch Client",
-            "runtimeExecutable": "${execPath}",
-            "args": [
-                "--extensionDevelopmentPath=${workspaceRoot}",
-                "--disable-extension=tlahmann.alex-linter",
-                "${workspaceRoot}/example.txt",
-                "${workspaceRoot}/example.md",
-                "${workspaceRoot}/examples/project-config/notes.md"
-            ],
-            "outFiles": [
-                "${workspaceRoot}/client/out/**/*.js"
-            ],
-            "preLaunchTask": "build"
-        },
-        {
-            "type": "extensionHost",
-            "request": "launch",
-            "name": "Launch Client (Markdown only)",
-            "runtimeExecutable": "${execPath}",
-            "args": [
-                "--extensionDevelopmentPath=${workspaceRoot}",
-                "--disable-extension=tlahmann.alex-linter",
-                "${workspaceRoot}/example.md"
-            ],
-            "outFiles": [
-                "${workspaceRoot}/client/out/**/*.js"
-            ],
-            "preLaunchTask": "build"
-        },
-        {
-            "type": "node",
-            "request": "attach",
-            "name": "Attach to Server",
-            "port": 6009,
-            "restart": true,
-            "outFiles": [
-                "${workspaceRoot}/server/out/**/*.js"
-            ]
-        }
-    ],
-    "compounds": [
-        {
-            "name": "Client + Server",
-            "configurations": [
-                "Launch Client",
-                "Attach to Server"
-            ]
-        }
-    ]
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"type": "extensionHost",
+			"request": "launch",
+			"name": "Launch Client",
+			"runtimeExecutable": "${execPath}",
+			"args": [
+				"--extensionDevelopmentPath=${workspaceRoot}",
+				"--disable-extension=tlahmann.alex-linter",
+				"${workspaceRoot}/example.txt",
+				"${workspaceRoot}/example.md",
+				"${workspaceRoot}/examples/project-config/notes.md"
+			],
+			"outFiles": ["${workspaceRoot}/client/out/**/*.js"],
+			"preLaunchTask": "build"
+		},
+		{
+			"type": "extensionHost",
+			"request": "launch",
+			"name": "Launch Client (Markdown only)",
+			"runtimeExecutable": "${execPath}",
+			"args": [
+				"--extensionDevelopmentPath=${workspaceRoot}",
+				"--disable-extension=tlahmann.alex-linter",
+				"${workspaceRoot}/example.md"
+			],
+			"outFiles": ["${workspaceRoot}/client/out/**/*.js"],
+			"preLaunchTask": "build"
+		},
+		{
+			"type": "node",
+			"request": "attach",
+			"name": "Attach to Server",
+			"port": 6009,
+			"restart": true,
+			"outFiles": ["${workspaceRoot}/server/out/**/*.js"]
+		}
+	],
+	"compounds": [
+		{
+			"name": "Client + Server",
+			"configurations": ["Launch Client", "Attach to Server"]
+		}
+	]
 }

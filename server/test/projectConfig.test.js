@@ -27,7 +27,11 @@ test.after(() => {
 
 // Lint TEXT in a project built from { 'relative/path': 'contents' }, with the
 // given VS Code settings. Returns the words that were flagged.
-async function lint(files, settings = { profanitySureness: 'maybe' }, text = TEXT) {
+async function lint(
+	files,
+	settings = { profanitySureness: 'maybe' },
+	text = TEXT
+) {
 	const doc = 'doc.txt';
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'alex-lint-'));
 	roots.push(root);
@@ -44,7 +48,9 @@ async function lint(files, settings = { profanitySureness: 'maybe' }, text = TEX
 	return {
 		calls: docManager.calls,
 		count: (docManager.calls.diagnostics || []).length,
-		words: (docManager.calls.diagnostics || []).map((d) => (d.message.match(/"([^"]+)"/) || [])[1]),
+		words: (docManager.calls.diagnostics || []).map(
+			(d) => (d.message.match(/"([^"]+)"/) || [])[1]
+		),
 	};
 }
 
@@ -56,7 +62,10 @@ test('with no project config, the VS Code settings decide', async () => {
 
 test('an .alexrc.yaml that allows a rule removes that finding', async () => {
 	const { words } = await lint({ '.alexrc.yaml': 'allow:\n  - invalid\n' });
-	assert.ok(!words.includes('disabled'), '"disabled" is rule "invalid", so it is allowed');
+	assert.ok(
+		!words.includes('disabled'),
+		'"disabled" is rule "invalid", so it is allowed'
+	);
 	assert.ok(words.includes('Fuck'), 'other findings remain');
 });
 
@@ -74,31 +83,63 @@ const MILD = 'He said damn again.';
 
 test('a project profanitySureness wins over the VS Code setting', async () => {
 	const settingsOnly = await lint({}, { profanitySureness: 'maybe' }, MILD);
-	const projectStricter = await lint({ '.alexrc.yaml': 'profanitySureness: 2\n' }, { profanitySureness: 'maybe' }, MILD);
+	const projectStricter = await lint(
+		{ '.alexrc.yaml': 'profanitySureness: 2\n' },
+		{ profanitySureness: 'maybe' },
+		MILD
+	);
 	assert.equal(settingsOnly.count, 2);
-	assert.equal(projectStricter.count, 1, 'the project config said "likely" only');
+	assert.equal(
+		projectStricter.count,
+		1,
+		'the project config said "likely" only'
+	);
 });
 
 test('a project profanitySureness can also ask for more than the setting', async () => {
 	const settingsOnly = await lint({}, { profanitySureness: 'likely' }, MILD);
-	const projectLooser = await lint({ '.alexrc.yaml': 'profanitySureness: 1\n' }, { profanitySureness: 'likely' }, MILD);
+	const projectLooser = await lint(
+		{ '.alexrc.yaml': 'profanitySureness: 1\n' },
+		{ profanitySureness: 'likely' },
+		MILD
+	);
 	assert.equal(settingsOnly.count, 1);
 	assert.equal(projectLooser.count, 2);
 });
 
 test('the VS Code setting names map to numbers', () => {
-	assert.equal(new AlexVSCode({ profanitySureness: 'unlikely' }).settings.profanitySureness, 0);
-	assert.equal(new AlexVSCode({ profanitySureness: 'maybe' }).settings.profanitySureness, 1);
-	assert.equal(new AlexVSCode({ profanitySureness: 'likely' }).settings.profanitySureness, 2);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 'unlikely' }).settings
+			.profanitySureness,
+		0
+	);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 'maybe' }).settings.profanitySureness,
+		1
+	);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 'likely' }).settings.profanitySureness,
+		2
+	);
 });
 
 test('a config file number is kept as it is', () => {
-	assert.equal(new AlexVSCode({ profanitySureness: 0 }).settings.profanitySureness, 0);
-	assert.equal(new AlexVSCode({ profanitySureness: 2 }).settings.profanitySureness, 2);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 0 }).settings.profanitySureness,
+		0
+	);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 2 }).settings.profanitySureness,
+		2
+	);
 });
 
 test('an unknown profanitySureness is dropped, not turned into -1', () => {
-	assert.equal(new AlexVSCode({ profanitySureness: 'sometimes' }).settings.profanitySureness, undefined);
+	assert.equal(
+		new AlexVSCode({ profanitySureness: 'sometimes' }).settings
+			.profanitySureness,
+		undefined
+	);
 	assert.equal(new AlexVSCode({}).settings.profanitySureness, undefined);
 });
 
@@ -125,7 +166,10 @@ test('a broken config does not stop the file being linted', async () => {
 	} finally {
 		console.error = originalError;
 	}
-	assert.ok(logged.some((line) => line.includes('config error')), 'the problem was logged');
+	assert.ok(
+		logged.some((line) => line.includes('config error')),
+		'the problem was logged'
+	);
 });
 
 test('a skipped JavaScript config is announced once, however many times the file is linted', async () => {
@@ -135,7 +179,12 @@ test('a skipped JavaScript config is announced once, however many times the file
 	fs.writeFileSync(path.join(root, '.alexrc.js'), 'module.exports = {}');
 	const file = path.join(root, 'doc.md');
 	fs.writeFileSync(file, 'Nothing odd here.');
-	const doc = TextDocument.create(pathToFileURL(file).href, 'markdown', 1, 'Nothing odd here.');
+	const doc = TextDocument.create(
+		pathToFileURL(file).href,
+		'markdown',
+		1,
+		'Nothing odd here.'
+	);
 	const docManager = fakeDocManager({ upToDate: doc });
 
 	await executeLinter(doc, docManager);

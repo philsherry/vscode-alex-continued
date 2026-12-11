@@ -7,7 +7,10 @@ const { quickFixLabel } = require('../out/codeActions');
 
 test('findings quote words without backticks, and keep their replacements', async () => {
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId: 'plaintext', getText: () => 'He is a fireman.\n' });
+	await linter.run({
+		languageId: 'plaintext',
+		getText: () => 'He is a fireman.\n',
+	});
 	const messages = linter.messages.map((m) => m.message);
 	assert.ok(messages.length > 0);
 	for (const { result } of messages) {
@@ -25,7 +28,10 @@ test('a quick fix is labelled without backticks', () => {
 // Without it, VoiceOver runs the message into the source and line number
 test('every finding ends as a sentence, with one full stop', async () => {
 	const linter = new AlexVSCode({});
-	await linter.run({ languageId: 'plaintext', getText: () => 'He is a fireman. The butthole is crazy.\n' });
+	await linter.run({
+		languageId: 'plaintext',
+		getText: () => 'He is a fireman. The butthole is crazy.\n',
+	});
 	assert.ok(linter.messages.length > 1);
 	for (const { message } of linter.messages) {
 		assert.match(message.result, /[^.!?][.!?]$/, message.result);

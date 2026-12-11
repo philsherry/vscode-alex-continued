@@ -1,11 +1,11 @@
 {
-    "engines": {
-        "vscode": "^1.123.0"
-    },
-    "dependencies": {
-        "vscode-languageclient": "^7.0.0"
-    },
-    "devDependencies": {
-        "@types/vscode": "~1.120.0"
-    }
+	"engines": {
+		"vscode": "^1.123.0"
+	},
+	"dependencies": {
+		"vscode-languageclient": "^7.0.0"
+	},
+	"devDependencies": {
+		"@types/vscode": "~1.120.0"
+	}
 }

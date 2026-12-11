@@ -1,8 +1,8 @@
 {
-    "recommendations": [
-        "dbaeumer.vscode-eslint",
-        "davidanson.vscode-markdownlint"
-    ],
-    // The original clashes with this one, which uses the same commands and settings.
-    "unwantedRecommendations": ["tlahmann.alex-linter"]
+	"recommendations": [
+		"dbaeumer.vscode-eslint",
+		"davidanson.vscode-markdownlint"
+	],
+	// The original clashes with this one, which uses the same commands and settings.
+	"unwantedRecommendations": ["tlahmann.alex-linter"]
 }

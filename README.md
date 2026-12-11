@@ -38,10 +38,10 @@ Where alex suggests another word, a quick fix puts it in for you:
 
 ## Settings
 
-| Parameter                      | Description                                                                           | Default |
-| ------------------------------ | ------------------------------------------------------------------------------------- | ------- |
-| `alex-linter.strategy`          | Run the linter on save (onSave), on type (onType) or on user initiation (user)        | onSave  |
-| `alex-linter.noBinary`          | Report pairs like 'he or she' or 'garbageman or garbagewoman' as errors | false   |
+| Parameter                       | Description                                                                                                                                                                                                                 | Default |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `alex-linter.strategy`          | Run the linter on save (onSave), on type (onType) or on user initiation (user)                                                                                                                                              | onSave  |
+| `alex-linter.noBinary`          | Report pairs like 'he or she' or 'garbageman or garbagewoman' as errors                                                                                                                                                     | false   |
 | `alex-linter.profanitySureness` | Set the level of profanity check. Possible values are 'likely', 'maybe', and 'unlikely'. If set to 'maybe' alex treats words like 'addict' and 'asshat' as profanity. If set to 'likely' the word 'addict' gets no warning. | maybe   |
 
 ### Project config files

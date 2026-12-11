@@ -47,10 +47,11 @@ test('no config anywhere: empty options, not ignored', () => {
 });
 
 for (const name of ['.alexrc', '.alexrc.json', '.alexrc.yml', '.alexrc.yaml']) {
-	test(`reads ${ name }`, () => {
-		const contents = name.endsWith('.yml') || name.endsWith('.yaml')
-			? 'allow:\n  - invalid\nnoBinary: true\n'
-			: '{ "allow": ["invalid"], "noBinary": true }';
+	test(`reads ${name}`, () => {
+		const contents =
+			name.endsWith('.yml') || name.endsWith('.yaml')
+				? 'allow:\n  - invalid\nnoBinary: true\n'
+				: '{ "allow": ["invalid"], "noBinary": true }';
 		const p = project({ [name]: contents, 'doc.md': '' });
 		const config = p.load('doc.md');
 		assert.deepEqual(config.options, { allow: ['invalid'], noBinary: true });
@@ -66,7 +67,10 @@ test('an .alexrc with no extension can hold YAML as well as JSON', () => {
 
 test('reads the "alex" field of package.json', () => {
 	const p = project({
-		'package.json': JSON.stringify({ name: 'book', alex: { allow: ['invalid'] } }),
+		'package.json': JSON.stringify({
+			name: 'book',
+			alex: { allow: ['invalid'] },
+		}),
 		'doc.md': '',
 	});
 	const config = p.load('doc.md');
@@ -161,14 +165,18 @@ test('a broken config nearby does not fall back to a parent config', () => {
 });
 
 test('.alexrc.js is never loaded or run', () => {
-	const marker = path.join(os.tmpdir(), `alex-ran-${ process.pid }`);
+	const marker = path.join(os.tmpdir(), `alex-ran-${process.pid}`);
 	const p = project({
-		'.alexrc.js': `require('fs').writeFileSync(${ JSON.stringify(marker) }, 'ran'); module.exports = { noBinary: true };`,
+		'.alexrc.js': `require('fs').writeFileSync(${JSON.stringify(marker)}, 'ran'); module.exports = { noBinary: true };`,
 		'doc.md': '',
 	});
 	const config = p.load('doc.md');
 	assert.deepEqual(config.options, {});
-	assert.equal(fs.existsSync(marker), false, 'the JavaScript config was not executed');
+	assert.equal(
+		fs.existsSync(marker),
+		false,
+		'the JavaScript config was not executed'
+	);
 });
 
 test('a folder named like a config file is not read as one', () => {
@@ -186,7 +194,12 @@ test('an untitled document has no project to look in', () => {
 // ---------- .alexignore ----------
 
 test('.alexignore skips a file that matches a pattern', () => {
-	const p = project({ '.alexignore': 'drafts/\n*.tmp.md\n', 'drafts/a.md': '', 'b.tmp.md': '', 'keep.md': '' });
+	const p = project({
+		'.alexignore': 'drafts/\n*.tmp.md\n',
+		'drafts/a.md': '',
+		'b.tmp.md': '',
+		'keep.md': '',
+	});
 	assert.equal(p.load('drafts/a.md').ignored, true);
 	assert.equal(p.load('b.tmp.md').ignored, true);
 	assert.equal(p.load('keep.md').ignored, false);
@@ -194,7 +207,11 @@ test('.alexignore skips a file that matches a pattern', () => {
 });
 
 test('.alexignore understands negation, like a .gitignore', () => {
-	const p = project({ '.alexignore': '*.md\n!keep.md\n', 'a.md': '', 'keep.md': '' });
+	const p = project({
+		'.alexignore': '*.md\n!keep.md\n',
+		'a.md': '',
+		'keep.md': '',
+	});
 	assert.equal(p.load('a.md').ignored, true);
 	assert.equal(p.load('keep.md').ignored, false);
 });
@@ -210,7 +227,11 @@ test('an .alexignore in a parent folder applies to nested files', () => {
 });
 
 test('patterns are relative to the folder holding the .alexignore', () => {
-	const p = project({ '.alexignore': '/top.md\n', 'top.md': '', 'sub/top.md': '' });
+	const p = project({
+		'.alexignore': '/top.md\n',
+		'top.md': '',
+		'sub/top.md': '',
+	});
 	assert.equal(p.load('top.md').ignored, true);
 	assert.equal(p.load('sub/top.md').ignored, false);
 });
@@ -222,12 +243,20 @@ test('the nearest .alexignore is used, and ignore files are not merged', () => {
 		'sub/a.md': '',
 		'sub/b.md': '',
 	});
-	assert.equal(p.load('sub/a.md').ignored, false, 'the parent pattern does not apply');
+	assert.equal(
+		p.load('sub/a.md').ignored,
+		false,
+		'the parent pattern does not apply'
+	);
 	assert.equal(p.load('sub/b.md').ignored, true);
 });
 
 test('config and ignore are found independently', () => {
-	const p = project({ '.alexrc.yaml': 'noBinary: true\n', 'sub/.alexignore': 'a.md\n', 'sub/a.md': '' });
+	const p = project({
+		'.alexrc.yaml': 'noBinary: true\n',
+		'sub/.alexignore': 'a.md\n',
+		'sub/a.md': '',
+	});
 	const config = p.load('sub/a.md');
 	assert.equal(config.ignored, true);
 	assert.deepEqual(config.options, { noBinary: true });
@@ -235,7 +264,10 @@ test('config and ignore are found independently', () => {
 
 test('a JavaScript config is reported as skipped, not run', () => {
 	for (const name of ['.alexrc.js', '.alexrc.cjs', '.alexrc.mjs']) {
-		const p = project({ [name]: 'throw new Error("must not run")', 'doc.md': '' });
+		const p = project({
+			[name]: 'throw new Error("must not run")',
+			'doc.md': '',
+		});
 		const result = p.load('doc.md');
 		assert.equal(result.skippedPath, path.join(p.root, name));
 		assert.deepEqual(result.options, {});
@@ -243,7 +275,11 @@ test('a JavaScript config is reported as skipped, not run', () => {
 });
 
 test('a JavaScript config in a nearer folder is reported even when a supported one sits further up', () => {
-	const p = project({ '.alexrc.yaml': 'allow: [invalid]', 'sub/.alexrc.js': 'module.exports = {}', 'sub/doc.md': '' });
+	const p = project({
+		'.alexrc.yaml': 'allow: [invalid]',
+		'sub/.alexrc.js': 'module.exports = {}',
+		'sub/doc.md': '',
+	});
 	const result = p.load('sub/doc.md');
 	assert.equal(result.skippedPath, path.join(p.root, 'sub', '.alexrc.js'));
 	assert.deepEqual(result.options, { allow: ['invalid'] });

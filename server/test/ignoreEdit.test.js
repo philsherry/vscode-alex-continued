@@ -14,9 +14,14 @@ const RESUME = `<!--alex resume: ${NAME}-->`;
 function apply(text, edits) {
 	const lines = text.split('\n');
 	for (const { line, character, newText } of [...edits].reverse()) {
-		const offset = lines.slice(0, line).join('\n').length + (line ? 1 : 0) + character;
+		const offset =
+			lines.slice(0, line).join('\n').length + (line ? 1 : 0) + character;
 		const whole = lines.join('\n');
-		lines.splice(0, lines.length, ...(whole.slice(0, offset) + newText + whole.slice(offset)).split('\n'));
+		lines.splice(
+			0,
+			lines.length,
+			...(whole.slice(0, offset) + newText + whole.slice(offset)).split('\n')
+		);
 	}
 	return lines.join('\n');
 }
@@ -32,12 +37,18 @@ async function findings(text) {
 
 test('here: wraps the block of non-blank lines, and the finding goes', async () => {
 	const result = fix(`Intro.\n\nOne.\n${WORD}\nThree.\n\nEnd.\n`, 3);
-	assert.equal(result, `Intro.\n\n${IGNORE}\nOne.\n${WORD}\nThree.\n${RESUME}\n\nEnd.\n`);
+	assert.equal(
+		result,
+		`Intro.\n\n${IGNORE}\nOne.\n${WORD}\nThree.\n${RESUME}\n\nEnd.\n`
+	);
 	assert.deepEqual(await findings(result), []);
 });
 
 test('here: a whole list or table stays whole', () => {
-	assert.equal(fix(`- one\n- ${WORD}\n`, 1), `${IGNORE}\n- one\n- ${WORD}\n${RESUME}\n`);
+	assert.equal(
+		fix(`- one\n- ${WORD}\n`, 1),
+		`${IGNORE}\n- one\n- ${WORD}\n${RESUME}\n`
+	);
 });
 
 test('a file with no final newline, and CRLF line endings', async () => {
@@ -59,14 +70,21 @@ test('file: covers everything after the front matter', async () => {
 });
 
 test('here: never goes above the front matter', () => {
-	assert.equal(fix(`---\ntitle: A\n---\n${WORD}\n`, 3), `---\ntitle: A\n---\n${IGNORE}\n${WORD}\n${RESUME}\n`);
+	assert.equal(
+		fix(`---\ntitle: A\n---\n${WORD}\n`, 3),
+		`---\ntitle: A\n---\n${IGNORE}\n${WORD}\n${RESUME}\n`
+	);
 });
 
 test('nothing when the new pair would overlap one for the same name', () => {
 	const pair = `${IGNORE}\nQuoted.\n${RESUME}`;
 	assert.equal(fix(`${pair}\n\n${WORD}\n`, 4, 'file'), undefined);
 	assert.equal(fix(`${pair}\n${WORD}\n`, 3), undefined);
-	assert.equal(fix(`${IGNORE}\n\n${WORD}\n`, 2), undefined, 'an ignore: with no resume:');
+	assert.equal(
+		fix(`${IGNORE}\n\n${WORD}\n`, 2),
+		undefined,
+		'an ignore: with no resume:'
+	);
 });
 
 test('here: a pair elsewhere in the file is no obstacle', async () => {
@@ -75,7 +93,10 @@ test('here: a pair elsewhere in the file is no obstacle', async () => {
 });
 
 test('here: a list with blank lines between its items stays one list', async () => {
-	for (const [one, two, three] of [['- one', `- ${WORD}`, '- three'], ['1. one', `2. ${WORD}`, '3. three']]) {
+	for (const [one, two, three] of [
+		['- one', `- ${WORD}`, '- three'],
+		['1. one', `2. ${WORD}`, '3. three'],
+	]) {
 		const list = `${one}\n\n${two}\n${three}\n`;
 		const expected = `Intro.\n\n${IGNORE}\n${list}${RESUME}\n\nOutro.\n`;
 		assert.equal(fix(`Intro.\n\n${list}\nOutro.\n`, 4), expected);
@@ -92,7 +113,10 @@ test('here: a fenced block with a blank line in it stays whole', async () => {
 
 test('TOML front matter stays at the top', () => {
 	const front = '+++\ntitle = "x"\n+++\n';
-	assert.equal(fix(`${front}${WORD}\n`, 3, 'file'), `${front}${IGNORE}\n${WORD}\n${RESUME}\n`);
+	assert.equal(
+		fix(`${front}${WORD}\n`, 3, 'file'),
+		`${front}${IGNORE}\n${WORD}\n${RESUME}\n`
+	);
 });
 
 test('file: no indentation, even when the file starts with indented code', async () => {

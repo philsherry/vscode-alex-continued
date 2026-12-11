@@ -8,7 +8,7 @@ on:
   # A weekly run, so a new Node release that breaks the build is noticed
   # without anyone having to open a pull request.
   schedule:
-    - cron: '0 6 * * 1'
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -29,17 +29,17 @@ jobs:
         # the newest release. The only number is the oldest one, and it
         # must match "engines.node" in package.json. The other two follow
         # Node on their own, so a new release needs no edit here.
-        node: ['24', 'lts/*', 'node']
+        node: ["24", "lts/*", "node"]
         # "Node oldest" is a required check, so its name must not change.
         include:
-          - node: '24'
+          - node: "24"
             label: oldest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -63,6 +63,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
 
       - name: Unit tests
         run: npm run test:unit
