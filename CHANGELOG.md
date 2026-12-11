@@ -18,6 +18,8 @@ list them. You can find their history in the git log, and in
 
 ### Fixed
 
+- The language server no longer exits if your editor refuses to register it for settings changes or saves. It logs the error and carries on.
+- Formatting a file while a check is running no longer clears the findings for a moment.
 - The descriptions of the `onSave` and `onType` options for `alex-linter.strategy` were the wrong way round.
 - The `alex-linter.profanitySureness` descriptions now say "warning", not "waring".
 

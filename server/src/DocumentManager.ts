@@ -254,7 +254,10 @@ export class DocumentManager {
 				const lintToProcess = this.queuedLints[indexNextInQueue];
 				this.queuedLints.splice(indexNextInQueue, 1);
 				// console.log(`Run queued lint for ${ textDocument.uri } (${ JSON.stringify(lintToProcess.options || '{}') })`);
-				return await this.validateTextDocument(textDocument, lintToProcess);
+				return await this.validateTextDocument(
+					textDocument,
+					lintToProcess.options
+				);
 			}
 			return res;
 		}
